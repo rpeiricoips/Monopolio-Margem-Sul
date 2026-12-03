@@ -1,0 +1,107 @@
+@startuml
+title Monopólio da Margem Sul — modelo de classes
+skinparam classAttributeIconSize 0
+skinparam packageStyle rectangle
+skinparam shadowing false
+skinparam class {
+  BackgroundColor #F7FAF8
+  BorderColor #42776B
+  ArrowColor #42675D
+}
+
+package "Interface gráfica JavaFX" {
+  class AplicacaoPrincipal
+  class EcraInicial
+  class EcraJogo
+  class EcraTabuleiro
+  class ConfiguracaoJogo
+}
+
+package "Controlo" {
+  class ControladorJogo
+  class ArmazenamentoRecorde
+}
+
+package "Modelo" {
+  class SessaoJogo {
+    - jogadores: List<Jogador>
+    - ronda: int
+    - jaLancouDados: boolean
+    + lancarDados(): ResultadoTurno
+    + comprarPropriedadePendente(): void
+    + construirPropriedadeAtual(): void
+    + terminarTurno(): void
+    + cobrar(...): void
+  }
+  class Tabuleiro
+  class Jogador {
+    - nome: String
+    - saldo: int
+    - posicao: int
+    - falido: boolean
+    + patrimonioLiquido(): int
+  }
+  abstract class CasaTabuleiro {
+    - nome: String
+    + resolver(partida, jogador): void
+  }
+  class CasaPropriedade {
+    - grupo: GrupoPropriedade
+    - precoCompra: int
+    - proprietario: Jogador
+    - nivel: int
+    + renda(...): int
+  }
+  abstract class CasaAcao
+  class CasaCarta
+  class CasaTaxa
+  class CasaInicio
+  class CasaEstacionamento
+  class CasaPrisao
+  class CasaVaiParaPrisao
+  class BaralhoCartas
+  abstract class CartaJogo {
+    + aplicar(partida, jogador): void
+  }
+  class CartaMonetaria
+  class CartaDeslocacao
+  class CartaEncargoPropriedade
+  class LancadorDados
+  class LancamentoDados
+  enum NivelDificuldade
+  enum GrupoPropriedade
+  enum EstadoPartida
+  class Recorde <<record>>
+}
+
+AplicacaoPrincipal --> EcraInicial
+AplicacaoPrincipal --> EcraJogo
+EcraInicial ..> ConfiguracaoJogo
+EcraJogo --> ControladorJogo
+EcraJogo --> EcraTabuleiro
+ControladorJogo --> SessaoJogo
+ControladorJogo --> ArmazenamentoRecorde
+SessaoJogo *-- Tabuleiro
+SessaoJogo *-- "2..4" Jogador
+SessaoJogo *-- LancadorDados
+SessaoJogo --> NivelDificuldade
+Tabuleiro *-- "40" CasaTabuleiro
+CasaTabuleiro <|-- CasaPropriedade
+CasaTabuleiro <|-- CasaAcao
+CasaAcao <|-- CasaCarta
+CasaAcao <|-- CasaTaxa
+CasaAcao <|-- CasaInicio
+CasaAcao <|-- CasaEstacionamento
+CasaAcao <|-- CasaPrisao
+CasaAcao <|-- CasaVaiParaPrisao
+CasaCarta --> BaralhoCartas
+BaralhoCartas *-- "várias" CartaJogo
+CartaJogo <|-- CartaMonetaria
+CartaJogo <|-- CartaDeslocacao
+CartaJogo <|-- CartaEncargoPropriedade
+CasaPropriedade --> "0..1" Jogador : proprietário
+CasaPropriedade --> GrupoPropriedade
+Jogador --> "0..*" CasaPropriedade : património
+LancadorDados ..> LancamentoDados
+SessaoJogo --> EstadoPartida
+@enduml

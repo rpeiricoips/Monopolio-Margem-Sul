@@ -1,0 +1,5 @@
+/target/
+/.maven-cache/
+/tmp/
+/.codex-pptx-build/
+__pycache__/
