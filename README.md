@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 # Monopólio da Margem Sul
 
 Jogo de tabuleiro local para 2 a 4 participantes, inspirado no Monopólio e ambientado em localidades e transportes da Margem Sul. Foi concebido para o projeto de Programação Orientada por Objetos 2026/27: Java, JavaFX, cartas, dados, níveis de dificuldade e recorde máximo persistente.
@@ -55,3 +56,6 @@ A documentação HTML é criada em `target/site/apidocs/`.
 ## Documentação do projeto
 
 O relatório final em PDF e a apresentação estão em `entregaveis/`. As fontes do diagrama e do esboço estão em `documentacao/`. Antes da entrega académica, preencher a identificação dos autores no relatório, gerar a JavaDoc com o comando mvn javadoc:javadoc e associar/publicar o projeto no repositório GitHub do grupo.
+=======
+# Monopolio-Margem-Sul
+>>>>>>> eda2c83daf5635df611623abf3e08f9498cdc2a5
