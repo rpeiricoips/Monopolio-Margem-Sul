@@ -22,7 +22,7 @@ O objetivo é permanecer como último jogador sem falir. Os participantes começ
 - As melhorias só podem ser compradas em grupos completos e têm de ser distribuídas de forma equilibrada. Os transportes não recebem melhorias.
 - As cartas da Margem e da Comunidade são baralhadas e voltam ao fundo do baralho depois de retiradas. Podem atribuir ou retirar dinheiro, cobrar um encargo por propriedade ou deslocar o jogador.
 - As taxas, rendas e encargos negativos das cartas são ajustados pela dificuldade. O bónus por passar pelo Início permanece em 200 €.
-- A casa Visita à Prisão não tem penalização. A casa Vai para a Prisão envia o jogador para a posição 10 e suspende o turno seguinte.
+- A casa Visita à Prisão não tem penalização. A casa Vai para a Prisão envia o jogador para a posição 10. Para sair, pode lançar duplos em até três turnos ou pagar 50 € antes de lançar; após três tentativas falhadas, paga a fiança e avança com o terceiro lançamento.
 - Se um jogador não puder pagar uma dívida, é declarado falido. As propriedades passam para o credor; se a dívida for ao banco, regressam ao banco e perdem as melhorias. Vence o último participante ativo.
 
 ### 1.2 Casas e grupos

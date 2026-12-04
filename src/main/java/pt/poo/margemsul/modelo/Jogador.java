@@ -12,7 +12,8 @@ public final class Jogador {
     private int saldo;
     private int posicao;
     private boolean falido;
-    private boolean perdeProximoTurno;
+    private boolean preso;
+    private int tentativasPrisao;
 
     /** Cria um jogador com o capital inicial definido pela dificuldade. */
     public Jogador(String nome, String cor, int saldoInicial) {
@@ -39,8 +40,11 @@ public final class Jogador {
     /** @return propriedades atualmente detidas */
     public List<CasaPropriedade> propriedades() { return Collections.unmodifiableList(propriedades); }
 
-    /** @return se o jogador tem de perder o próximo turno */
-    public boolean perdeProximoTurno() { return perdeProximoTurno; }
+    /** @return verdadeiro quando o jogador está preso na casa da prisão */
+    public boolean estaPreso() { return preso; }
+
+    /** @return tentativas falhadas para sair da prisão */
+    public int tentativasPrisao() { return tentativasPrisao; }
 
     /** Credita um valor não negativo. */
     public void creditar(int valor) {
@@ -66,10 +70,29 @@ public final class Jogador {
     void removerPropriedade(CasaPropriedade propriedade) { propriedades.remove(propriedade); }
 
     /** Marca a falência e deixa o jogador sem dinheiro. */
-    void declararFalencia() { falido = true; saldo = 0; }
+    void declararFalencia() {
+        falido = true;
+        saldo = 0;
+        libertarDaPrisao();
+    }
 
-    /** Marca ou limpa o turno de suspensão. */
-    void definirPerdaProximoTurno(boolean perdeProximoTurno) { this.perdeProximoTurno = perdeProximoTurno; }
+    /** Envia o jogador para a prisão e reinicia as tentativas de saída. */
+    void enviarParaPrisao() {
+        posicao = SessaoJogo.POSICAO_PRISAO;
+        preso = true;
+        tentativasPrisao = 0;
+    }
+
+    /** Regista uma tentativa falhada de lançamento de duplos. */
+    void registarTentativaPrisao() {
+        if (preso) tentativasPrisao++;
+    }
+
+    /** Liberta o jogador e limpa as tentativas de prisão. */
+    void libertarDaPrisao() {
+        preso = false;
+        tentativasPrisao = 0;
+    }
 
     /** @return património calculado com dinheiro, propriedades e melhorias */
     public int patrimonioLiquido() {

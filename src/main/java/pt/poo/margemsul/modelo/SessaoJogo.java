@@ -13,6 +13,8 @@ public final class SessaoJogo {
     public static final int BONUS_INICIO = 200;
     /** Índice da casa da prisão. */
     public static final int POSICAO_PRISAO = 10;
+    /** Fiança para sair da prisão. */
+    public static final int FIANCA_PRISAO = 50;
     private static final List<String> CORES_JOGADORES = List.of("#D94F4F", "#287E76", "#4361A6", "#D89122");
 
     private final Tabuleiro tabuleiro;
@@ -99,14 +101,38 @@ public final class SessaoJogo {
         propriedadePendente = null;
         ultimaCartaRetirada = null;
         jaLancouDados = true;
-        if (jogador.perdeProximoTurno()) {
-            jogador.definirPerdaProximoTurno(false);
-            adicionarMensagem(jogador.nome() + " cumpre a suspensão e perde este turno.");
-            verificarVencedor();
-            return new ResultadoTurno(null, ultimaMensagem());
-        }
-
         LancamentoDados lancar = lancadorDados.lancar();
+        if (jogador.estaPreso()) return resolverTentativaPrisao(jogador, lancar);
+        moverEResolver(jogador, lancar);
+        verificarVencedor();
+        return new ResultadoTurno(lancar, ultimaMensagem());
+    }
+
+    private ResultadoTurno resolverTentativaPrisao(Jogador jogador, LancamentoDados lancar) {
+        boolean duplos = lancar.primeiroDado() == lancar.segundoDado();
+        if (duplos) {
+            jogador.libertarDaPrisao();
+            adicionarMensagem(jogador.nome() + " lançou duplos e saiu da prisão.");
+        } else {
+            jogador.registarTentativaPrisao();
+            if (jogador.tentativasPrisao() < 3) {
+                adicionarMensagem(jogador.nome() + " não lançou duplos e continua preso (tentativa "
+                        + jogador.tentativasPrisao() + " de 3).");
+                verificarVencedor();
+                return new ResultadoTurno(lancar, ultimaMensagem());
+            }
+            adicionarMensagem(jogador.nome() + " falhou três tentativas e tem de pagar a fiança de "
+                    + FIANCA_PRISAO + " €.");
+            cobrar(jogador, FIANCA_PRISAO, null, "fiança depois de três tentativas");
+            if (jogador.estaFalido()) return new ResultadoTurno(lancar, ultimaMensagem());
+            jogador.libertarDaPrisao();
+        }
+        moverEResolver(jogador, lancar);
+        verificarVencedor();
+        return new ResultadoTurno(lancar, ultimaMensagem());
+    }
+
+    private void moverEResolver(Jogador jogador, LancamentoDados lancar) {
         int destino = jogador.posicao() + lancar.somaDados();
         if (destino >= Tabuleiro.NUMERO_CASAS) {
             destino %= Tabuleiro.NUMERO_CASAS;
@@ -116,8 +142,17 @@ public final class SessaoJogo {
         adicionarMensagem(jogador.nome() + " lançou " + lancar.primeiroDado() + " + " + lancar.segundoDado() + " e avançou para "
                 + tabuleiro.casaNaPosicao(destino).nome() + ".");
         resolverCasaAtual(jogador);
-        verificarVencedor();
-        return new ResultadoTurno(lancar, ultimaMensagem());
+    }
+
+    /** Paga a fiança antes do lançamento e liberta o jogador. */
+    public void pagarFianca() {
+        garantirPartidaAtiva();
+        if (jaLancouDados) throw new IllegalStateException("A fiança tem de ser paga antes de lançar os dados.");
+        Jogador jogador = jogadorAtual();
+        if (!jogador.estaPreso()) throw new IllegalStateException("Só um jogador preso pode pagar a fiança.");
+        if (!jogador.debitar(FIANCA_PRISAO)) throw new IllegalStateException("Não tens dinheiro suficiente para pagar a fiança.");
+        jogador.libertarDaPrisao();
+        adicionarMensagem(jogador.nome() + " pagou " + FIANCA_PRISAO + " € e saiu da prisão.");
     }
 
     /** Compra a propriedade onde o jogador atual parou. */

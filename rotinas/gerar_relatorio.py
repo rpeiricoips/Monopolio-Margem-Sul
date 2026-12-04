@@ -425,7 +425,7 @@ def construir_conteudo():
         "Uma propriedade sem dono pode ser comprada pelo participante que nela parar. A compra é opcional e exige saldo suficiente.",
         "Parar numa propriedade alheia cobra renda. Completar um grupo duplica a renda; melhorias equilibradas elevam-na até ao nível 3.",
         "As cartas da Margem e da Comunidade podem atribuir ou retirar dinheiro, cobrar um valor por propriedade ou deslocar o jogador.",
-        "A casa Visita à Prisão é neutra. Vai para a Prisão desloca o peão para a posição 10 e suspende o turno seguinte.",
+        "A casa Visita à Prisão é neutra. Vai para a Prisão desloca o peão para a posição 10. O jogador pode tentar lançar duplos durante três turnos ou pagar 50 € antes de lançar; depois da terceira tentativa falhada, paga a fiança e avança com esse lançamento.",
         "Uma dívida que não possa ser paga causa falência. As propriedades passam para o credor ou regressam ao banco; ganha o último jogador ativo.",
     ]
     conteudo.extend(marcador(item) for item in regras)
