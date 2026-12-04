@@ -76,7 +76,7 @@ public final class VistaDados extends HBox {
         animacao.play();
     }
 
-    /** Substitui os dados por uma mensagem, por exemplo, quando o turno é suspenso. */
+    /** Substitui os dados por uma mensagem, por exemplo, quando o jogador está preso. */
     public void mostrarMensagem(String mensagem) {
         if (alteracoesFace != null) alteracoesFace.stop();
         if (animacao != null) animacao.stop();

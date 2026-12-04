@@ -41,6 +41,12 @@ public final class ControladorJogo {
         atualizarRecorde();
     }
 
+    /** Paga a fiança e liberta o jogador antes do lançamento. */
+    public void pagarFianca() {
+        sessao.pagarFianca();
+        atualizarRecorde();
+    }
+
     /** Constrói uma melhoria e atualiza o recorde. */
     public void melhorarPropriedade() {
         sessao.construirPropriedadeAtual();

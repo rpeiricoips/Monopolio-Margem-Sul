@@ -22,14 +22,14 @@ O objetivo é permanecer como último jogador sem falir. Os participantes começ
 - As melhorias só podem ser compradas em grupos completos e têm de ser distribuídas de forma equilibrada. Os transportes não recebem melhorias.
 - As cartas da Margem e da Comunidade são baralhadas e voltam ao fundo do baralho depois de retiradas. Podem atribuir ou retirar dinheiro, cobrar um encargo por propriedade ou deslocar o jogador.
 - As taxas, rendas e encargos negativos das cartas são ajustados pela dificuldade. O bónus por passar pelo Início permanece em 200 €.
-- A casa Visita à Prisão não tem penalização. A casa Vai para a Prisão envia o jogador para a posição 10 e suspende o turno seguinte.
+- A casa Visita à Prisão não tem penalização. A casa Vai para a Prisão envia o jogador para a posição 10. Para sair, pode lançar duplos em até três turnos ou pagar 50 € antes de lançar; após três tentativas falhadas, paga a fiança e avança com o terceiro lançamento.
 - Se um jogador não puder pagar uma dívida, é declarado falido. As propriedades passam para o credor; se a dívida for ao banco, regressam ao banco e perdem as melhorias. Vence o último participante ativo.
 
 ### 1.2 Casas e grupos
 
 As 21 localidades compráveis estão distribuídas por sete grupos de cor, um por concelho: Almada (Cacilhas, Costa da Caparica e Trafaria); Seixal (Amora, Corroios e Fernão Ferro); Barreiro (Lavradio, Santo André e Coina); Moita (Alhos Vedros, Baixa da Banheira e Vale da Amoreira); Montijo (Canha, Sarilhos Grandes e Afonsoeiro); Setúbal (Azeitão, Praias do Sado e Alto da Guerra); e Palmela (Pinhal Novo, Quinta do Anjo e Palmela).
 
-Os cinco transportes formam um grupo próprio: Terminal Fluvial de Cacilhas, Metro Sul do Tejo, Fertagus do Fogueteiro, Terminal Fluvial do Barreiro e Fertagus de Setúbal. O restante percurso contém Início, cartas, taxas — incluindo a Portagem da Ponte —, estacionamento e prisão.
+Os quatro transportes formam um grupo próprio: Terminal Fluvial de Cacilhas, Comboios de Portugal, Fertagus e Terminal Fluvial do Barreiro. O restante percurso contém Início, cartas, taxas — incluindo a Portagem da Ponte —, estacionamento e prisão.
 
 ### 1.3 Cartas, dados e dificuldade
 

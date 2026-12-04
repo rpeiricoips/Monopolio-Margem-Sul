@@ -425,14 +425,14 @@ def construir_conteudo():
         "Uma propriedade sem dono pode ser comprada pelo participante que nela parar. A compra é opcional e exige saldo suficiente.",
         "Parar numa propriedade alheia cobra renda. Completar um grupo duplica a renda; melhorias equilibradas elevam-na até ao nível 3.",
         "As cartas da Margem e da Comunidade podem atribuir ou retirar dinheiro, cobrar um valor por propriedade ou deslocar o jogador.",
-        "A casa Visita à Prisão é neutra. Vai para a Prisão desloca o peão para a posição 10 e suspende o turno seguinte.",
+        "A casa Visita à Prisão é neutra. Vai para a Prisão desloca o peão para a posição 10. O jogador pode tentar lançar duplos durante três turnos ou pagar 50 € antes de lançar; depois da terceira tentativa falhada, paga a fiança e avança com esse lançamento.",
         "Uma dívida que não possa ser paga causa falência. As propriedades passam para o credor ou regressam ao banco; ganha o último jogador ativo.",
     ]
     conteudo.extend(marcador(item) for item in regras)
     conteudo.append(paragrafo("As ações de compra, melhoria, lançamento e fim de turno só ficam disponíveis quando o estado da sessão as permite. Campos vazios, nomes repetidos e nomes com mais de 18 caracteres são rejeitados no menu.", "body_small"))
 
     conteudo.extend([PageBreak(), paragrafo("2. Tabuleiro, dificuldade e pontuação", "h1")])
-    conteudo.append(paragrafo("O percurso tem 40 casas e inclui 22 localidades e cinco propriedades de transporte. As outras casas incluem Início, cartas, taxas, estacionamento e prisão. O percurso representa a margem sul do Tejo, de Cacilhas e Almada até ao eixo Palmela-Setúbal, com travessias fluviais e ligações ferroviárias.", "body"))
+    conteudo.append(paragrafo("O percurso tem 40 casas e inclui 21 localidades e quatro propriedades de transporte. As outras casas incluem Início, cartas, taxas, estacionamento e prisão. O percurso representa a margem sul do Tejo, de Cacilhas e Almada até ao eixo Palmela-Setúbal, com travessias fluviais e ligações ferroviárias.", "body"))
     conteudo.append(paragrafo("Grupos de propriedades", "h2"))
     grupos = [
         [paragrafo("Grupo", "cell_bold"), paragrafo("Exemplos de casas", "cell_bold")],
@@ -443,7 +443,7 @@ def construir_conteudo():
         [paragrafo("Montijo e Alcochete", "cell"), paragrafo("Montijo, Alcochete, Samouco, Afonsoeiro", "cell")],
         [paragrafo("Sesimbra e Azeitão", "cell"), paragrafo("Sesimbra, Azeitão, Quinta do Conde", "cell")],
         [paragrafo("Palmela e Setúbal", "cell"), paragrafo("Palmela, Setúbal, Pinhal Novo, Quinta do Anjo", "cell")],
-        [paragrafo("Transportes", "cell"), paragrafo("Terminais fluviais, Metro Sul do Tejo e Fertagus", "cell")],
+        [paragrafo("Transportes", "cell"), paragrafo("Terminais fluviais, Fertagus e Comboios de Portugal", "cell")],
     ]
     conteudo.append(tabela_formatada(grupos, [148, 344]))
     conteudo.extend([Spacer(1, 12), paragrafo("Níveis de dificuldade", "h2")])

@@ -14,7 +14,9 @@ import javafx.animation.TranslateTransition;
 import javafx.geometry.Insets;
 import javafx.geometry.Point2D;
 import javafx.geometry.Pos;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Label;
+import javafx.scene.control.Tooltip;
 import javafx.scene.effect.DropShadow;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
@@ -26,6 +28,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.stage.Screen;
 import javafx.util.Duration;
 import pt.poo.margemsul.modelo.CasaPropriedade;
 import pt.poo.margemsul.modelo.CasaTabuleiro;
@@ -36,16 +39,21 @@ import pt.poo.margemsul.modelo.Tabuleiro;
 
 /** Desenha o tabuleiro elevado e anima os peões pelo percurso. */
 public final class EcraTabuleiro extends StackPane {
-    private static final double TILE_SIZE = 58;
-    private static final double FACE_SIZE = TILE_SIZE * 11 + 4;
-    private static final double EXTRUSION_SIZE = 10;
+    private static final double TILE_SIZE_MINIMO = 42;
+    private static final double TILE_SIZE_MAXIMO = 72;
+    private static final double EXTRUSION_SIZE = 8;
 
     private final List<CasaVisualTabuleiro> casasVisuais = new ArrayList<>(Tabuleiro.NUMERO_CASAS);
     private final GridPane grelha = new GridPane();
     private final Pane camadaPeoes = new Pane();
+    private final Region baseTabuleiro = new Region();
     private final List<Optional<Image>> fotografiasJogadores;
     private final Label rotuloRondaCentro = new Label();
     private final Label rotuloTurnoCentro = new Label();
+    private VBox centro;
+    private ImageView logo;
+    private Label descricaoCentro;
+    private double tamanhoCasa = 58;
     private Consumer<CasaTabuleiro> aoSelecionarCasa = casa -> { };
     private SessaoJogo sessaoAtual;
     private boolean animacaoEntradaIniciada;
@@ -56,11 +64,7 @@ public final class EcraTabuleiro extends StackPane {
         getStyleClass().add("plataforma-tabuleiro");
         setAlignment(Pos.CENTER);
 
-        Region baseTabuleiro = new Region();
         baseTabuleiro.getStyleClass().add("base-tabuleiro-3d");
-        baseTabuleiro.setMinSize(FACE_SIZE, FACE_SIZE);
-        baseTabuleiro.setPrefSize(FACE_SIZE, FACE_SIZE);
-        baseTabuleiro.setMaxSize(FACE_SIZE, FACE_SIZE);
         baseTabuleiro.setTranslateX(8);
         baseTabuleiro.setTranslateY(10);
         baseTabuleiro.setMouseTransparent(true);
@@ -84,14 +88,11 @@ public final class EcraTabuleiro extends StackPane {
             });
         }
 
-        VBox center = new VBox(12);
-        center.getStyleClass().add("centro-tabuleiro");
-        center.setAlignment(Pos.CENTER);
-        center.setPadding(new Insets(26));
-        center.setMaxSize(TILE_SIZE * 9, TILE_SIZE * 9);
+        centro = new VBox(12);
+        centro.getStyleClass().add("centro-tabuleiro");
+        centro.setAlignment(Pos.CENTER);
         ImageView logo = new ImageView(new Image(getClass().getResource("/imagens/logotipo-margem-sul.png").toExternalForm()));
-        logo.setFitWidth(238);
-        logo.setFitHeight(132);
+        this.logo = logo;
         logo.setPreserveRatio(true);
         logo.setSmooth(true);
         StackPane molduraLogotipo = new StackPane(logo);
@@ -100,36 +101,80 @@ public final class EcraTabuleiro extends StackPane {
         rotuloRondaCentro.getStyleClass().add("ronda-centro");
         rotuloTurnoCentro.getStyleClass().add("turno-centro");
         rotuloTurnoCentro.setWrapText(true);
-        Label descricao = new Label("Lança os dados, escolhe as tuas propriedades e percorre a margem do Tejo.");
-        descricao.getStyleClass().add("descricao-centro");
-        descricao.setWrapText(true);
-        descricao.setMaxWidth(350);
-        center.getChildren().addAll(molduraLogotipo, rotuloRondaCentro, rotuloTurnoCentro, descricao);
-        grelha.add(center, 1, 1, 9, 9);
-        GridPane.setHgrow(center, Priority.ALWAYS);
-        GridPane.setVgrow(center, Priority.ALWAYS);
-        grelha.setMinSize(FACE_SIZE, FACE_SIZE);
-        grelha.setPrefSize(FACE_SIZE, FACE_SIZE);
-        grelha.setMaxSize(FACE_SIZE, FACE_SIZE);
+        descricaoCentro = new Label("Lança os dados, escolhe as tuas propriedades e percorre a margem do Tejo.");
+        descricaoCentro.getStyleClass().add("descricao-centro");
+        descricaoCentro.setWrapText(true);
+        centro.getChildren().addAll(molduraLogotipo, rotuloRondaCentro, rotuloTurnoCentro, descricaoCentro);
+        grelha.add(centro, 1, 1, 9, 9);
+        GridPane.setHgrow(centro, Priority.ALWAYS);
+        GridPane.setVgrow(centro, Priority.ALWAYS);
 
-        camadaPeoes.setMinSize(FACE_SIZE, FACE_SIZE);
-        camadaPeoes.setPrefSize(FACE_SIZE, FACE_SIZE);
-        camadaPeoes.setMaxSize(FACE_SIZE, FACE_SIZE);
         camadaPeoes.setMouseTransparent(true);
         camadaPeoes.setPickOnBounds(false);
 
         getChildren().addAll(baseTabuleiro, grelha, camadaPeoes);
-        double dimensaoExterior = FACE_SIZE + EXTRUSION_SIZE;
-        setMinSize(dimensaoExterior, dimensaoExterior);
-        setPrefSize(dimensaoExterior, dimensaoExterior);
-        setMaxSize(dimensaoExterior, dimensaoExterior);
+        dimensionar(1360, 860);
 
         sceneProperty().addListener((observable, anterior, novaCena) -> {
-            if (novaCena != null && !animacaoEntradaIniciada) {
-                animacaoEntradaIniciada = true;
-                animarEntrada();
+            if (novaCena != null) {
+                dimensionar(novaCena.getWidth(), novaCena.getHeight());
+                novaCena.widthProperty().addListener((escuta, valorAntigo, valorNovo) ->
+                        dimensionar(valorNovo.doubleValue(), novaCena.getHeight()));
+                novaCena.heightProperty().addListener((escuta, valorAntigo, valorNovo) ->
+                        dimensionar(novaCena.getWidth(), valorNovo.doubleValue()));
+                if (!animacaoEntradaIniciada) {
+                    animacaoEntradaIniciada = true;
+                    animarEntrada();
+                }
             }
         });
+    }
+
+    /** Ajusta o tamanho do percurso ao espaço útil da janela. */
+    private void dimensionar(double larguraCena, double alturaCena) {
+        Screen monitor = Screen.getPrimary();
+        if (getScene() != null && getScene().getWindow() != null) {
+            var janela = getScene().getWindow();
+            var monitores = Screen.getScreensForRectangle(janela.getX(), janela.getY(),
+                    Math.max(1, janela.getWidth()), Math.max(1, janela.getHeight()));
+            if (!monitores.isEmpty()) monitor = monitores.get(0);
+        }
+        Rectangle2D areaVisivel = monitor.getVisualBounds();
+        double alturaMoldura = getScene() != null && getScene().getWindow() != null
+                && getScene().getWindow().getHeight() > getScene().getHeight()
+                ? getScene().getWindow().getHeight() - getScene().getHeight() : 42;
+        double larguraUtil = Math.min(larguraCena, Math.max(0, areaVisivel.getWidth() - 16));
+        double alturaUtil = Math.min(alturaCena, Math.max(0, areaVisivel.getHeight() - alturaMoldura));
+        double limiteHorizontal = (larguraUtil - 456) / 11;
+        double limiteVertical = (alturaUtil - 80) / 11;
+        double novoTamanho = Math.max(TILE_SIZE_MINIMO,
+                Math.min(TILE_SIZE_MAXIMO, Math.min(limiteHorizontal, limiteVertical)));
+        if (Math.abs(novoTamanho - tamanhoCasa) < 0.5) return;
+        tamanhoCasa = novoTamanho;
+
+        for (CasaVisualTabuleiro casa : casasVisuais) casa.dimensionar(tamanhoCasa);
+        double dimensaoFace = tamanhoCasa * 11 + 4;
+        double dimensaoExterior = dimensaoFace + EXTRUSION_SIZE;
+        double dimensaoFaceMinima = TILE_SIZE_MINIMO * 11 + 4;
+        double dimensaoExteriorMinima = dimensaoFaceMinima + EXTRUSION_SIZE;
+        baseTabuleiro.setMinSize(dimensaoFaceMinima, dimensaoFaceMinima);
+        baseTabuleiro.setPrefSize(dimensaoFace, dimensaoFace);
+        baseTabuleiro.setMaxSize(dimensaoFace, dimensaoFace);
+        grelha.setMinSize(dimensaoFaceMinima, dimensaoFaceMinima);
+        grelha.setPrefSize(dimensaoFace, dimensaoFace);
+        grelha.setMaxSize(dimensaoFace, dimensaoFace);
+        camadaPeoes.setMinSize(dimensaoFaceMinima, dimensaoFaceMinima);
+        camadaPeoes.setPrefSize(dimensaoFace, dimensaoFace);
+        camadaPeoes.setMaxSize(dimensaoFace, dimensaoFace);
+        centro.setMaxSize(tamanhoCasa * 9, tamanhoCasa * 9);
+        centro.setPadding(new Insets(tamanhoCasa * 0.42));
+        logo.setFitWidth(tamanhoCasa * 4.2);
+        logo.setFitHeight(tamanhoCasa * 2.4);
+        descricaoCentro.setMaxWidth(tamanhoCasa * 6);
+        setMinSize(dimensaoExteriorMinima, dimensaoExteriorMinima);
+        setPrefSize(dimensaoExterior, dimensaoExterior);
+        setMaxSize(dimensaoExterior, dimensaoExterior);
+        requestLayout();
     }
 
     /** Atualiza proprietários e peões segundo o estado atual da sessão. */
@@ -166,7 +211,8 @@ public final class EcraTabuleiro extends StackPane {
 
         StackPane peao = criarPeaoAnimado(jogador);
         Point2D inicio = centroDaCasa(posicaoInicial);
-        peao.relocate(inicio.getX() - 14, inicio.getY() - 14);
+        double metadePeao = peao.getBoundsInLocal().getWidth() / 2;
+        peao.relocate(inicio.getX() - metadePeao, inicio.getY() - metadePeao);
         camadaPeoes.getChildren().add(peao);
 
         SequentialTransition percurso = new SequentialTransition();
@@ -224,7 +270,7 @@ public final class EcraTabuleiro extends StackPane {
     }
 
     private StackPane criarPeaoAnimado(Jogador jogador) {
-        VistaAvatar peao = new VistaAvatar(28);
+        VistaAvatar peao = new VistaAvatar(Math.min(28, tamanhoCasa * 0.48));
         peao.atualizar(fotografiaDoJogador(jogador), jogador.nome(), jogador.cor());
         peao.setMouseTransparent(true);
         peao.setAccessibleText("Peão de " + jogador.nome());
@@ -257,7 +303,8 @@ public final class EcraTabuleiro extends StackPane {
         encolher.setToY(0.55);
         ParallelTransition sair = new ParallelTransition(desaparecer, encolher);
         sair.setOnFinished(event -> {
-            peao.relocate(fim.getX() - 14, fim.getY() - 14);
+            double metadePeao = peao.getBoundsInLocal().getWidth() / 2;
+            peao.relocate(fim.getX() - metadePeao, fim.getY() - metadePeao);
             peao.setTranslateX(0);
             peao.setTranslateY(0);
             FadeTransition aparecer = new FadeTransition(Duration.millis(220), peao);
@@ -303,51 +350,102 @@ public final class EcraTabuleiro extends StackPane {
 
     private final class CasaVisualTabuleiro extends VBox {
         private final Label categoria = new Label();
+        private final ImageView miniatura = new ImageView();
         private final Label titulo = new Label();
         private final Label proprietario = new Label();
         private final HBox pecas = new HBox(1);
+        private final Tooltip dicaCasa = new Tooltip();
         private ScaleTransition animacaoAterragem;
 
         private CasaVisualTabuleiro() {
             getStyleClass().add("casa-tabuleiro");
+            Tooltip.install(this, dicaCasa);
             setAlignment(Pos.TOP_CENTER);
-            setSpacing(2);
-            setPrefSize(TILE_SIZE, TILE_SIZE);
-            setMinSize(TILE_SIZE, TILE_SIZE);
-            setMaxSize(TILE_SIZE, TILE_SIZE);
+            setSpacing(0);
+            dimensionar(tamanhoCasa);
             categoria.getStyleClass().add("categoria-casa");
             categoria.setMaxWidth(Double.MAX_VALUE);
             categoria.setAlignment(Pos.CENTER);
+            miniatura.getStyleClass().add("miniatura-casa-tabuleiro");
+            miniatura.setPreserveRatio(true);
+            miniatura.setSmooth(true);
+            miniatura.setVisible(false);
+            miniatura.setManaged(false);
             titulo.getStyleClass().add("nome-casa");
             titulo.setWrapText(true);
             titulo.setAlignment(Pos.CENTER);
-            titulo.setMaxWidth(TILE_SIZE - 5);
+            titulo.setMaxWidth(tamanhoCasa - 5);
             VBox.setVgrow(titulo, Priority.ALWAYS);
             proprietario.getStyleClass().add("proprietario-casa");
             pecas.getStyleClass().add("pecas-casa");
-            pecas.setMaxWidth(TILE_SIZE - 4);
-            pecas.setMinHeight(14);
+            pecas.setMaxWidth(tamanhoCasa - 4);
+            pecas.setMinHeight(0);
             pecas.setAlignment(Pos.CENTER);
-            getChildren().addAll(categoria, titulo, proprietario, pecas);
+            pecas.setManaged(false);
+            getChildren().addAll(categoria, miniatura, titulo, proprietario, pecas);
+        }
+
+        @Override
+        protected void layoutChildren() {
+            super.layoutChildren();
+            if (pecas.getChildren().isEmpty()) return;
+            double largura = Math.min(getWidth() - 4, pecas.prefWidth(-1));
+            double altura = pecas.prefHeight(largura);
+            pecas.resizeRelocate((getWidth() - largura) / 2, getHeight() - altura - 1, largura, altura);
+        }
+
+        private void dimensionar(double tamanho) {
+            setPrefSize(tamanho, tamanho);
+            setMinSize(TILE_SIZE_MINIMO, TILE_SIZE_MINIMO);
+            setMaxSize(tamanho, tamanho);
+            miniatura.setFitWidth(tamanho * 0.72);
+            miniatura.setFitHeight(tamanho * (titulo.getText().length() > 22 ? 0.15 : 0.18));
+            double tamanhoLetra = tamanho < 48 ? 7.5 : tamanho < 56 ? 8.4 : 9.1;
+            titulo.setStyle("-fx-font-size: " + tamanhoLetra + "px;");
+            categoria.setStyle("-fx-font-size: " + Math.max(6.2, tamanhoLetra - 2.1) + "px;");
+            proprietario.setStyle("-fx-font-size: " + Math.max(6.0, tamanhoLetra - 1.8) + "px;");
+            titulo.setMaxWidth(tamanho - 5);
+            categoria.setMaxWidth(tamanho - 4);
+            proprietario.setMaxWidth(tamanho - 4);
+            pecas.setMaxWidth(tamanho - 4);
         }
 
         private void atualizar(CasaTabuleiro casa, List<Jogador> jogadores, int indice, Jogador jogadorEmAnimacao) {
             titulo.setText(nomeApresentacao(casa));
+            double tamanhoLetra = tamanhoCasa < 48 ? 7.5 : tamanhoCasa < 56 ? 8.4 : 9.1;
+            if (casa.nome().length() > 22) tamanhoLetra -= 1.5;
+            else if (casa.nome().length() > 17) tamanhoLetra -= 0.5;
+            titulo.setStyle("-fx-font-size: " + Math.max(6.8, tamanhoLetra) + "px;");
+            setAccessibleText(casa.nome());
+            dicaCasa.setText(casa instanceof CasaPropriedade propriedade
+                    ? casa.nome() + " · " + propriedade.precoCompra() + " €"
+                    : casa.nome());
             categoria.setText(categoriaApresentacao(casa));
+            var imagem = ImagensProjeto.imagemNoTabuleiro(casa);
+            miniatura.setImage(imagem.orElse(null));
+            miniatura.setFitHeight(tamanhoCasa * (casa.nome().length() > 22 ? 0.13 : 0.19));
+            miniatura.setAccessibleText(imagem.isPresent() ? "Imagem de " + casa.nome() : null);
+            miniatura.setVisible(imagem.isPresent());
+            miniatura.setManaged(imagem.isPresent());
             String cor = casa instanceof CasaPropriedade propriedade ? propriedade.grupo().cor() : "#DCEFE1";
             String textoCategoria = casa instanceof CasaPropriedade propriedade
                     && propriedade.grupo() == pt.poo.margemsul.modelo.GrupoPropriedade.TRANSPORTES ? "white" : "#173D2D";
             categoria.setStyle("-fx-background-color: " + cor + "; -fx-text-fill: " + textoCategoria + ";");
             if (casa instanceof CasaPropriedade propriedade) {
-                proprietario.setText(propriedade.proprietario() == null ? propriedade.precoCompra() + " €" : propriedade.proprietario().nome());
+                boolean mostrarPreco = propriedade.grupo() != pt.poo.margemsul.modelo.GrupoPropriedade.TRANSPORTES;
+                proprietario.setText(propriedade.proprietario() == null
+                        ? (mostrarPreco ? propriedade.precoCompra() + " €" : "")
+                        : propriedade.proprietario().nome());
+                proprietario.setManaged(propriedade.proprietario() != null || mostrarPreco);
             } else {
                 proprietario.setText("");
+                proprietario.setManaged(false);
             }
             List<Jogador> jogadoresNaCasa = jogadores.stream()
                     .filter(jogador -> !jogador.estaFalido() && jogador.posicao() == indice && jogador != jogadorEmAnimacao)
                     .toList();
             pecas.getChildren().clear();
-            double tamanhoPeao = jogadoresNaCasa.size() > 2 ? 12 : 17;
+            double tamanhoPeao = Math.min(tamanhoCasa * 0.16, jogadoresNaCasa.size() > 2 ? 7 : 9);
             for (Jogador jogador : jogadoresNaCasa) {
                 VistaAvatar avatar = new VistaAvatar(tamanhoPeao);
                 avatar.atualizar(fotografiaDoJogador(jogador), jogador.nome(), jogador.cor());
@@ -378,6 +476,7 @@ public final class EcraTabuleiro extends StackPane {
 
         private static String nomeApresentacao(CasaTabuleiro casa) {
             return switch (casa.nome()) {
+                case "Alhos Vedros" -> "Alhos\nVedros";
                 case "Costa da Caparica" -> "Costa da\nCaparica";
                 case "Fernão Ferro" -> "Fernão\nFerro";
                 case "Santo André" -> "Santo\nAndré";
@@ -394,11 +493,9 @@ public final class EcraTabuleiro extends StackPane {
                 case "Carta da Comunidade" -> "Carta da\nComunidade";
                 case "Visita à Prisão" -> "Visita à\nPrisão";
                 case "Vai para a Prisão" -> "Vai para a\nPrisão";
-                case "Terminal Fluvial de Cacilhas" -> "Terminal\nCacilhas";
-                case "Terminal Fluvial do Barreiro" -> "Terminal\nBarreiro";
-                case "Fertagus do Fogueteiro" -> "Fertagus\nFogueteiro";
-                case "Fertagus de Setúbal" -> "Fertagus\nSetúbal";
-                case "Metro Sul do Tejo" -> "Metro Sul\nTejo";
+                case "Terminal Fluvial de Cacilhas" -> "Terminal\nFluvial de\nCacilhas";
+                case "Terminal Fluvial do Barreiro" -> "Terminal\nFluvial do\nBarreiro";
+                case "Comboios de Portugal" -> "Comboios\nde\nPortugal";
                 case "Quinta do Anjo" -> "Quinta do\nAnjo";
                 default -> casa.nome();
             };

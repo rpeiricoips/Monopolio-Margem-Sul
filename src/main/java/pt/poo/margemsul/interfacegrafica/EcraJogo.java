@@ -3,6 +3,7 @@ package pt.poo.margemsul.interfacegrafica;
 import java.util.Locale;
 import java.util.List;
 import java.util.Optional;
+import javafx.application.Platform;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
 import javafx.animation.RotateTransition;
@@ -19,6 +20,7 @@ import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
 import javafx.scene.control.TextArea;
 import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -52,9 +54,11 @@ public final class EcraJogo extends BorderPane {
     private final TextArea activity = new TextArea();
     private final StackPane sobreposicaoCarta = new StackPane();
     private final Button botaoLancamento = new Button("Lançar os dados");
+    private final Button botaoPagarFianca = new Button("Pagar fiança · 50 €");
     private final Button botaoCompra = new Button("Comprar propriedade");
     private final Button botaoMelhoria = new Button("Construir melhoria");
     private final Button botaoTerminarTurno = new Button("Terminar turno");
+    private CartaRetirada cartaRetiradaAtiva;
 
     /** Cria a vista principal e recebe a ação de regresso ao menu. */
     public EcraJogo(ControladorJogo controlador, List<Optional<Image>> fotografiasJogadores, Runnable aoVoltarAoMenu) {
@@ -64,7 +68,7 @@ public final class EcraJogo extends BorderPane {
         this.ecraTabuleiro = new EcraTabuleiro(this.fotografiasJogadores);
         ecraTabuleiro.definirAcaoAoSelecionarCasa(this::mostrarInformacaoCasa);
         getStyleClass().add("ecra-jogo");
-        setPadding(new Insets(18, 24, 18, 24));
+        setPadding(new Insets(12));
         setTop(criarCabecalho());
         configurarSobreposicaoCarta();
         StackPane conteudoJogo = new StackPane(criarAreaJogo(), sobreposicaoCarta);
@@ -85,30 +89,30 @@ public final class EcraJogo extends BorderPane {
         menu.setOnAction(event -> voltarAoMenu());
         HBox header = new HBox(12, brand, nivel, spacer, menu);
         header.setAlignment(Pos.CENTER_LEFT);
-        header.setPadding(new Insets(0, 0, 14, 0));
+        header.setPadding(new Insets(0, 0, 8, 0));
         return header;
     }
 
     private HBox criarAreaJogo() {
         ScrollPane colunaInformacao = criarColunaRolavel(criarPainelInformacao());
-        colunaInformacao.setPrefWidth(230);
-        colunaInformacao.setMinWidth(230);
-        colunaInformacao.setMaxWidth(230);
+        colunaInformacao.setPrefWidth(200);
+        colunaInformacao.setMinWidth(200);
+        colunaInformacao.setMaxWidth(200);
 
         VBox colunaTabuleiro = new VBox(ecraTabuleiro);
         colunaTabuleiro.setAlignment(Pos.CENTER);
         colunaTabuleiro.getStyleClass().add("coluna-tabuleiro");
-        colunaTabuleiro.setMinWidth(ecraTabuleiro.getPrefWidth());
-        colunaTabuleiro.setPrefWidth(ecraTabuleiro.getPrefWidth());
-        colunaTabuleiro.setMaxHeight(ecraTabuleiro.getPrefHeight() + 12);
+        colunaTabuleiro.setMinWidth(0);
+        colunaTabuleiro.setMaxWidth(Double.MAX_VALUE);
+        colunaTabuleiro.setMaxHeight(Double.MAX_VALUE);
         HBox.setHgrow(colunaTabuleiro, Priority.ALWAYS);
 
         ScrollPane colunaAcoes = criarColunaRolavel(criarPainelAcoes());
-        colunaAcoes.setPrefWidth(230);
-        colunaAcoes.setMinWidth(230);
-        colunaAcoes.setMaxWidth(230);
+        colunaAcoes.setPrefWidth(200);
+        colunaAcoes.setMinWidth(200);
+        colunaAcoes.setMaxWidth(200);
 
-        HBox area = new HBox(14, colunaInformacao, colunaTabuleiro, colunaAcoes);
+        HBox area = new HBox(10, colunaInformacao, colunaTabuleiro, colunaAcoes);
         area.setAlignment(Pos.CENTER);
         return area;
     }
@@ -120,7 +124,8 @@ public final class EcraJogo extends BorderPane {
         scroll.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
         scroll.getStyleClass().add("rolagem-painel-lateral");
         scroll.setMinHeight(0);
-        scroll.setPrefHeight(ecraTabuleiro.getPrefHeight());
+        scroll.prefHeightProperty().bind(ecraTabuleiro.prefHeightProperty());
+        scroll.setMaxHeight(Double.MAX_VALUE);
         return scroll;
     }
 
@@ -184,13 +189,18 @@ public final class EcraJogo extends BorderPane {
         vistaDados.setAlignment(Pos.CENTER);
         botaoLancamento.getStyleClass().add("botao-principal");
         botaoLancamento.setMaxWidth(Double.MAX_VALUE);
+        botaoPagarFianca.getStyleClass().add("botao-secundario");
+        botaoPagarFianca.setMaxWidth(Double.MAX_VALUE);
+        botaoPagarFianca.setVisible(false);
+        botaoPagarFianca.setManaged(false);
         botaoCompra.getStyleClass().add("botao-secundario");
         botaoCompra.setMaxWidth(Double.MAX_VALUE);
         botaoMelhoria.getStyleClass().add("botao-secundario");
         botaoMelhoria.setMaxWidth(Double.MAX_VALUE);
         botaoTerminarTurno.getStyleClass().add("botao-terminar");
         botaoTerminarTurno.setMaxWidth(Double.MAX_VALUE);
-        cartaoDados.getChildren().addAll(tituloDados, vistaDados, botaoLancamento, botaoCompra, botaoMelhoria, botaoTerminarTurno);
+        cartaoDados.getChildren().addAll(tituloDados, vistaDados, botaoLancamento, botaoPagarFianca,
+                botaoCompra, botaoMelhoria, botaoTerminarTurno);
 
         VBox cartaoJogadores = new VBox(8);
         cartaoJogadores.getStyleClass().add("cartao-informacao");
@@ -225,6 +235,13 @@ public final class EcraJogo extends BorderPane {
                 var resultado = controlador.lancarDados();
                 CartaRetirada cartaRetirada = controlador.sessao().ultimaCartaRetirada();
                 if (resultado.dados() != null) {
+                    int indiceCasaDosDados = Math.floorMod(posicaoInicial + resultado.dados().somaDados(),
+                            controlador.sessao().tabuleiro().casas().size());
+                    CasaTabuleiro casaAterrada = controlador.sessao().tabuleiro().casaNaPosicao(indiceCasaDosDados);
+                    boolean ficouPreso = jogadorDaJogada.estaPreso() && jogadorDaJogada.posicao() == posicaoInicial;
+                    boolean falidoNaPrisaoSemAvancar = jogadorDaJogada.estaFalido()
+                            && posicaoInicial == SessaoJogo.POSICAO_PRISAO
+                            && jogadorDaJogada.posicao() == posicaoInicial;
                     rotuloEstado.setText("Os dados estão a rolar…");
                     botaoLancamento.setDisable(true);
                     vistaDados.animarPara(resultado.dados(), () -> {
@@ -233,13 +250,25 @@ public final class EcraJogo extends BorderPane {
                         botaoCompra.setDisable(true);
                         botaoMelhoria.setDisable(true);
                         botaoTerminarTurno.setDisable(true);
+                        if (ficouPreso) {
+                            atualizar();
+                            Platform.runLater(() -> mostrarInteracaoCasa(controlador.sessao().tabuleiro()
+                                    .casaNaPosicao(SessaoJogo.POSICAO_PRISAO)));
+                            return;
+                        }
+                        if (falidoNaPrisaoSemAvancar) {
+                            atualizar();
+                            Platform.runLater(() -> mostrarAviso("Falência na prisão", resultado.mensagem()));
+                            return;
+                        }
                         ecraTabuleiro.animarMovimento(jogadorDaJogada, posicaoInicial, resultado.dados().somaDados(), () -> {
                             atualizar();
                             if (cartaRetirada != null) mostrarCartaRetirada(cartaRetirada);
+                            else Platform.runLater(() -> mostrarInteracaoCasa(casaAterrada));
                         });
                     });
                 } else {
-                    vistaDados.mostrarMensagem("Suspenso");
+                    vistaDados.mostrarMensagem("Preso");
                     rotuloEstado.setText(resultado.mensagem());
                     atualizar();
                 }
@@ -249,6 +278,7 @@ public final class EcraJogo extends BorderPane {
         });
         botaoCompra.setOnAction(event -> perform(controlador::comprarPropriedade));
         botaoMelhoria.setOnAction(event -> perform(controlador::melhorarPropriedade));
+        botaoPagarFianca.setOnAction(event -> perform(controlador::pagarFianca));
         botaoTerminarTurno.setOnAction(event -> perform(controlador::terminarTurno));
     }
 
@@ -270,13 +300,21 @@ public final class EcraJogo extends BorderPane {
         Jogador atual = sessao.jogadorAtual();
         ecraTabuleiro.atualizar(sessao, jogadorEmAnimacao);
         tituloTurno.setText(atual.nome());
-        rotuloPosicao.setText("Ronda " + sessao.ronda() + "  ·  " + sessao.dificuldade().nomeApresentacao());
+        rotuloPosicao.setText(atual.estaPreso()
+                ? "Preso · " + atual.tentativasPrisao() + " de 3 tentativas"
+                : "Ronda " + sessao.ronda() + "  ·  " + sessao.dificuldade().nomeApresentacao());
         rotuloSaldo.setText(formatarDinheiro(atual.saldo()));
         rotuloPatrimonio.setText(formatarDinheiro(atual.patrimonioLiquido()));
         avatarTurno.atualizar(fotografiaDoJogador(sessao.jogadores().indexOf(atual)), atual.nome(), atual.cor());
         CasaTabuleiro casaAtual = sessao.tabuleiro().casaNaPosicao(atual.posicao());
         rotuloCasaAtual.setText("Casa atual  ·  " + casaAtual.nome());
+        botaoLancamento.setText(atual.estaPreso() ? "Tentar lançar duplos" : "Lançar os dados");
         botaoLancamento.setDisable(sessao.estado() != EstadoPartida.EM_CURSO || sessao.jaLancouDados());
+        boolean mostrarFianca = atual.estaPreso() && !sessao.jaLancouDados()
+                && sessao.estado() == EstadoPartida.EM_CURSO;
+        botaoPagarFianca.setVisible(mostrarFianca);
+        botaoPagarFianca.setManaged(mostrarFianca);
+        botaoPagarFianca.setDisable(atual.saldo() < SessaoJogo.FIANCA_PRISAO);
         botaoCompra.setDisable(!sessao.podeComprarPropriedadePendente());
         botaoMelhoria.setDisable(!sessao.podeConstruirPropriedadeAtual());
         botaoTerminarTurno.setDisable(sessao.estado() != EstadoPartida.EM_CURSO || !sessao.jaLancouDados());
@@ -338,8 +376,23 @@ public final class EcraJogo extends BorderPane {
         alert.showAndWait();
     }
 
+    private void mostrarAviso(String titulo, String mensagem) {
+        Alert alert = new Alert(Alert.AlertType.INFORMATION);
+        alert.setTitle(titulo);
+        alert.setHeaderText(null);
+        alert.setContentText(mensagem);
+        alert.showAndWait();
+    }
+
     private void mostrarInformacaoCasa(CasaTabuleiro casa) {
         JanelaInformacaoCasa.show(getScene().getWindow(), casa, controlador.sessao());
+    }
+
+    private void mostrarInteracaoCasa(CasaTabuleiro casa) {
+        JanelaInformacaoCasa.Acao acao = JanelaInformacaoCasa.mostrarInteracao(
+                getScene().getWindow(), casa, controlador.sessao());
+        if (acao == JanelaInformacaoCasa.Acao.COMPRAR) perform(controlador::comprarPropriedade);
+        else if (acao == JanelaInformacaoCasa.Acao.MELHORAR) perform(controlador::melhorarPropriedade);
     }
 
     private void configurarSobreposicaoCarta() {
@@ -354,6 +407,7 @@ public final class EcraJogo extends BorderPane {
     }
 
     private void mostrarCartaRetirada(CartaRetirada retirarCarta) {
+        cartaRetiradaAtiva = retirarCarta;
         Label monogram = new Label("MS");
         monogram.getStyleClass().add("monograma-carta");
         Label baralho = new Label(retirarCarta.nomeBaralho().toUpperCase(Locale.ROOT));
@@ -364,6 +418,10 @@ public final class EcraJogo extends BorderPane {
         titulo.setAlignment(Pos.CENTER_LEFT);
         HBox cabecalhoCarta = new HBox(13, monogram, titulo);
         cabecalhoCarta.setAlignment(Pos.CENTER_LEFT);
+
+        StackPane ilustracao = ImagensProjeto.imagemDoBaralho(retirarCarta.nomeBaralho())
+                .map(this::criarIlustracaoCarta)
+                .orElseGet(StackPane::new);
 
         Label descricao = new Label("“" + retirarCarta.carta().descricao() + "”");
         descricao.getStyleClass().add("descricao-carta-retirada");
@@ -396,7 +454,7 @@ public final class EcraJogo extends BorderPane {
         botaoContinuar.setMaxWidth(Double.MAX_VALUE);
         botaoContinuar.setOnAction(event -> ocultarCartaRetirada());
 
-        VBox carta = new VBox(17, cabecalhoCarta, descricao, resultado, botaoContinuar);
+        VBox carta = new VBox(14, cabecalhoCarta, ilustracao, descricao, resultado, botaoContinuar);
         carta.getStyleClass().add("carta-retirada");
         carta.setAlignment(Pos.CENTER_LEFT);
         carta.setMaxWidth(430);
@@ -431,7 +489,25 @@ public final class EcraJogo extends BorderPane {
         new ParallelTransition(animacaoFundo, animacaoCarta, scale, lift, straighten).play();
     }
 
+    private StackPane criarIlustracaoCarta(Image imagem) {
+        ImageView vista = new ImageView(imagem);
+        vista.setFitWidth(350);
+        vista.setFitHeight(180);
+        vista.setPreserveRatio(true);
+        vista.setSmooth(true);
+        vista.getStyleClass().add("imagem-carta-retirada");
+        StackPane moldura = new StackPane(vista);
+        moldura.getStyleClass().add("moldura-imagem-carta");
+        moldura.setAlignment(Pos.CENTER);
+        moldura.setMinHeight(180);
+        moldura.setPrefHeight(180);
+        moldura.setMaxWidth(Double.MAX_VALUE);
+        return moldura;
+    }
+
     private void ocultarCartaRetirada() {
+        CartaRetirada cartaFechada = cartaRetiradaAtiva;
+        cartaRetiradaAtiva = null;
         FadeTransition fade = new FadeTransition(Duration.millis(180), sobreposicaoCarta);
         fade.setFromValue(sobreposicaoCarta.getOpacity());
         fade.setToValue(0);
@@ -439,6 +515,11 @@ public final class EcraJogo extends BorderPane {
             sobreposicaoCarta.setVisible(false);
             sobreposicaoCarta.setManaged(false);
             sobreposicaoCarta.getChildren().clear();
+            if (cartaFechada != null && cartaFechada.destino() != null
+                    && controlador.sessao().estado() == EstadoPartida.EM_CURSO) {
+                Jogador jogador = controlador.sessao().jogadorAtual();
+                Platform.runLater(() -> mostrarInteracaoCasa(controlador.sessao().tabuleiro().casaNaPosicao(jogador.posicao())));
+            }
         });
         fade.play();
     }
