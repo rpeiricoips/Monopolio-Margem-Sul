@@ -378,12 +378,18 @@ public final class EcraTabuleiro extends StackPane {
 
         private static String nomeApresentacao(CasaTabuleiro casa) {
             return switch (casa.nome()) {
-                case "Almada Velha" -> "Almada\nVelha";
                 case "Costa da Caparica" -> "Costa da\nCaparica";
-                case "Fonte da Telha" -> "Fonte da\nTelha";
+                case "Fernão Ferro" -> "Fernão\nFerro";
+                case "Santo André" -> "Santo\nAndré";
+                case "Baixa da Banheira" -> "Baixa da\nBanheira";
+                case "Vale da Amoreira" -> "Vale da\nAmoreira";
+                case "Sarilhos Grandes" -> "Sarilhos\nGrandes";
+                case "Praias do Sado" -> "Praias do\nSado";
+                case "Alto da Guerra" -> "Alto da\nGuerra";
                 case "Parque Livre" -> "Parque\nLivre";
                 case "Taxa Municipal" -> "Taxa\nMunicipal";
                 case "Taxa Turística" -> "Taxa\nTurística";
+                case "Portagem da Ponte" -> "Portagem da\nPonte";
                 case "Carta da Margem" -> "Carta da\nMargem";
                 case "Carta da Comunidade" -> "Carta da\nComunidade";
                 case "Visita à Prisão" -> "Visita à\nPrisão";
@@ -393,7 +399,6 @@ public final class EcraTabuleiro extends StackPane {
                 case "Fertagus do Fogueteiro" -> "Fertagus\nFogueteiro";
                 case "Fertagus de Setúbal" -> "Fertagus\nSetúbal";
                 case "Metro Sul do Tejo" -> "Metro Sul\nTejo";
-                case "Quinta do Conde" -> "Quinta do\nConde";
                 case "Quinta do Anjo" -> "Quinta do\nAnjo";
                 default -> casa.nome();
             };
@@ -403,12 +408,12 @@ public final class EcraTabuleiro extends StackPane {
             if (casa instanceof CasaPropriedade propriedade) {
                 return switch (propriedade.grupo()) {
                     case ALMADA -> "ALMADA";
-                    case PRAIAS -> "PRAIAS";
                     case SEIXAL -> "SEIXAL";
-                    case BARREIRO_MOITA -> "BARR./MOITA";
-                    case MONTIJO -> "MON./ALC.";
-                    case SESIMBRA -> "SES./AZ.";
-                    case PALMELA_SETUBAL -> "PALM./SET.";
+                    case BARREIRO -> "BARREIRO";
+                    case MOITA -> "MOITA";
+                    case MONTIJO -> "MONTIJO";
+                    case SETUBAL -> "SETÚBAL";
+                    case PALMELA -> "PALMELA";
                     case TRANSPORTES -> "TRANSP.";
                 };
             }

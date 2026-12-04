@@ -18,7 +18,7 @@ public final class Tabuleiro {
                 new CartaMonetaria("Reparação do barco: paga 90 €.", -90),
                 new CartaMonetaria("Recebeste um prémio de turismo: recebe 180 €.", 180),
                 new CartaDeslocacao("Segue para Cacilhas.", 1),
-                new CartaDeslocacao("Visita Setúbal. Se passares pelo Início, recebe 200 €.", 31),
+                new CartaDeslocacao("Segue para Alto da Guerra. Se passares pelo Início, recebe 200 €.", 31),
                 new CartaEncargoPropriedade("Obras nas propriedades: paga 25 € por cada uma.", 25),
                 new CartaMonetaria("Um evento local trouxe 70 €.", 70),
                 new CartaMonetaria("Taxa de licenciamento: paga 110 €.", -110)));
@@ -26,7 +26,7 @@ public final class Tabuleiro {
                 new CartaMonetaria("Recebeste uma bolsa comunitária de 100 €.", 100),
                 new CartaMonetaria("Paga 60 € para uma iniciativa local.", -60),
                 new CartaMonetaria("Devolução de impostos: recebe 140 €.", 140),
-                new CartaDeslocacao("Segue para o Barreiro.", 16),
+                new CartaDeslocacao("Segue para Coina, no concelho do Barreiro.", 16),
                 new CartaDeslocacao("Volta ao Início e recebe 200 €.", 0),
                 new CartaEncargoPropriedade("Pequenas reparações: paga 15 € por propriedade.", 15),
                 new CartaMonetaria("Ganhaste um concurso municipal: recebe 80 €.", 80),
@@ -36,43 +36,43 @@ public final class Tabuleiro {
         casasCriadas.add(new CasaInicio());
         casasCriadas.add(propriedade("Cacilhas", GrupoPropriedade.ALMADA, 60, 12, 50));
         casasCriadas.add(carta("Carta da Comunidade", baralhoComunidade));
-        casasCriadas.add(propriedade("Almada Velha", GrupoPropriedade.ALMADA, 80, 16, 50));
+        casasCriadas.add(propriedade("Costa da Caparica", GrupoPropriedade.ALMADA, 80, 16, 50));
         casasCriadas.add(new CasaTaxa("Taxa Municipal", 120));
         casasCriadas.add(propriedade("Terminal Fluvial de Cacilhas", GrupoPropriedade.TRANSPORTES, 200, 25, 0));
-        casasCriadas.add(propriedade("Costa da Caparica", GrupoPropriedade.PRAIAS, 100, 20, 50));
+        casasCriadas.add(propriedade("Trafaria", GrupoPropriedade.ALMADA, 100, 20, 50));
         casasCriadas.add(carta("Carta da Margem", baralhoMargem));
-        casasCriadas.add(propriedade("Trafaria", GrupoPropriedade.PRAIAS, 100, 20, 50));
-        casasCriadas.add(propriedade("Fonte da Telha", GrupoPropriedade.PRAIAS, 120, 24, 60));
-        casasCriadas.add(new CasaPrisao());
+        casasCriadas.add(propriedade("Amora", GrupoPropriedade.SEIXAL, 120, 24, 60));
         casasCriadas.add(propriedade("Corroios", GrupoPropriedade.SEIXAL, 140, 28, 70));
+        casasCriadas.add(new CasaPrisao());
+        casasCriadas.add(propriedade("Fernão Ferro", GrupoPropriedade.SEIXAL, 160, 32, 80));
         casasCriadas.add(propriedade("Metro Sul do Tejo", GrupoPropriedade.TRANSPORTES, 200, 25, 0));
-        casasCriadas.add(propriedade("Amora", GrupoPropriedade.SEIXAL, 140, 28, 70));
-        casasCriadas.add(propriedade("Seixal", GrupoPropriedade.SEIXAL, 160, 32, 80));
+        casasCriadas.add(propriedade("Lavradio", GrupoPropriedade.BARREIRO, 180, 36, 90));
+        casasCriadas.add(propriedade("Santo André", GrupoPropriedade.BARREIRO, 200, 40, 100));
         casasCriadas.add(propriedade("Fertagus do Fogueteiro", GrupoPropriedade.TRANSPORTES, 200, 25, 0));
-        casasCriadas.add(propriedade("Barreiro", GrupoPropriedade.BARREIRO_MOITA, 180, 36, 90));
+        casasCriadas.add(propriedade("Coina", GrupoPropriedade.BARREIRO, 220, 44, 110));
         casasCriadas.add(carta("Carta da Comunidade", baralhoComunidade));
-        casasCriadas.add(propriedade("Lavradio", GrupoPropriedade.BARREIRO_MOITA, 180, 36, 90));
-        casasCriadas.add(propriedade("Moita", GrupoPropriedade.BARREIRO_MOITA, 200, 40, 100));
+        casasCriadas.add(propriedade("Alhos Vedros", GrupoPropriedade.MOITA, 220, 44, 110));
+        casasCriadas.add(propriedade("Baixa da Banheira", GrupoPropriedade.MOITA, 240, 48, 120));
         casasCriadas.add(new CasaEstacionamento());
-        casasCriadas.add(propriedade("Montijo", GrupoPropriedade.MONTIJO, 220, 44, 110));
+        casasCriadas.add(propriedade("Vale da Amoreira", GrupoPropriedade.MOITA, 260, 52, 130));
         casasCriadas.add(carta("Carta da Margem", baralhoMargem));
-        casasCriadas.add(propriedade("Alcochete", GrupoPropriedade.MONTIJO, 220, 44, 110));
-        casasCriadas.add(propriedade("Samouco", GrupoPropriedade.MONTIJO, 240, 48, 120));
+        casasCriadas.add(propriedade("Canha", GrupoPropriedade.MONTIJO, 260, 52, 130));
+        casasCriadas.add(propriedade("Sarilhos Grandes", GrupoPropriedade.MONTIJO, 280, 56, 140));
         casasCriadas.add(propriedade("Terminal Fluvial do Barreiro", GrupoPropriedade.TRANSPORTES, 200, 25, 0));
-        casasCriadas.add(propriedade("Sesimbra", GrupoPropriedade.SESIMBRA, 260, 52, 130));
-        casasCriadas.add(propriedade("Azeitão", GrupoPropriedade.SESIMBRA, 260, 52, 130));
+        casasCriadas.add(propriedade("Afonsoeiro", GrupoPropriedade.MONTIJO, 300, 60, 150));
+        casasCriadas.add(propriedade("Azeitão", GrupoPropriedade.SETUBAL, 300, 60, 150));
         casasCriadas.add(new CasaTaxa("Taxa Turística", 150));
-        casasCriadas.add(propriedade("Palmela", GrupoPropriedade.PALMELA_SETUBAL, 280, 56, 140));
+        casasCriadas.add(propriedade("Praias do Sado", GrupoPropriedade.SETUBAL, 320, 64, 160));
         casasCriadas.add(new CasaVaiParaPrisao());
-        casasCriadas.add(propriedade("Setúbal", GrupoPropriedade.PALMELA_SETUBAL, 300, 60, 150));
+        casasCriadas.add(propriedade("Alto da Guerra", GrupoPropriedade.SETUBAL, 350, 70, 175));
         casasCriadas.add(carta("Carta da Comunidade", baralhoComunidade));
-        casasCriadas.add(propriedade("Quinta do Conde", GrupoPropriedade.SESIMBRA, 280, 56, 140));
-        casasCriadas.add(propriedade("Pinhal Novo", GrupoPropriedade.PALMELA_SETUBAL, 300, 60, 150));
+        casasCriadas.add(propriedade("Pinhal Novo", GrupoPropriedade.PALMELA, 350, 70, 175));
         casasCriadas.add(propriedade("Fertagus de Setúbal", GrupoPropriedade.TRANSPORTES, 200, 25, 0));
         casasCriadas.add(carta("Carta da Margem", baralhoMargem));
-        casasCriadas.add(propriedade("Afonsoeiro", GrupoPropriedade.MONTIJO, 350, 70, 175));
+        casasCriadas.add(propriedade("Quinta do Anjo", GrupoPropriedade.PALMELA, 380, 76, 190));
         casasCriadas.add(carta("Carta da Comunidade", baralhoComunidade));
-        casasCriadas.add(propriedade("Quinta do Anjo", GrupoPropriedade.PALMELA_SETUBAL, 400, 80, 200));
+        casasCriadas.add(propriedade("Palmela", GrupoPropriedade.PALMELA, 400, 80, 200));
+        casasCriadas.add(new CasaTaxa("Portagem da Ponte", 100));
         casas = Collections.unmodifiableList(casasCriadas);
     }
 

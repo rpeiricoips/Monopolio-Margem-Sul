@@ -27,9 +27,9 @@ O objetivo é permanecer como último jogador sem falir. Os participantes começ
 
 ### 1.2 Casas e grupos
 
-O tabuleiro inclui Cacilhas, Almada Velha, Costa da Caparica, Trafaria, Fonte da Telha, Corroios, Amora, Seixal, Barreiro, Lavradio, Moita, Montijo, Alcochete, Samouco, Sesimbra, Azeitão, Palmela, Setúbal, Quinta do Conde, Pinhal Novo, Afonsoeiro e Quinta do Anjo. Inclui ainda Terminal Fluvial de Cacilhas, Metro Sul do Tejo, Fertagus do Fogueteiro, Terminal Fluvial do Barreiro e Fertagus de Setúbal.
+As 21 localidades compráveis estão distribuídas por sete grupos de cor, um por concelho: Almada (Cacilhas, Costa da Caparica e Trafaria); Seixal (Amora, Corroios e Fernão Ferro); Barreiro (Lavradio, Santo André e Coina); Moita (Alhos Vedros, Baixa da Banheira e Vale da Amoreira); Montijo (Canha, Sarilhos Grandes e Afonsoeiro); Setúbal (Azeitão, Praias do Sado e Alto da Guerra); e Palmela (Pinhal Novo, Quinta do Anjo e Palmela).
 
-As localidades pertencem a grupos regionais: Almada, Praias, Seixal, Barreiro e Moita, Montijo e Alcochete, Sesimbra e Azeitão, e Palmela e Setúbal. Os cinco transportes formam um grupo próprio. O restante percurso contém Início, cartas, taxas, estacionamento e prisão.
+Os cinco transportes formam um grupo próprio: Terminal Fluvial de Cacilhas, Metro Sul do Tejo, Fertagus do Fogueteiro, Terminal Fluvial do Barreiro e Fertagus de Setúbal. O restante percurso contém Início, cartas, taxas — incluindo a Portagem da Ponte —, estacionamento e prisão.
 
 ### 1.3 Cartas, dados e dificuldade
 

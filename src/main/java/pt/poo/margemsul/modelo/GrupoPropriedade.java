@@ -3,12 +3,12 @@ package pt.poo.margemsul.modelo;
 /** Grupos de propriedades que podem ser completados e desenvolvidos. */
 public enum GrupoPropriedade {
     ALMADA("Almada", "#D7B8A6"),
-    PRAIAS("Praias", "#89CFF0"),
     SEIXAL("Seixal", "#E88AA8"),
-    BARREIRO_MOITA("Barreiro e Moita", "#F39A54"),
-    MONTIJO("Montijo e Alcochete", "#E8D35B"),
-    SESIMBRA("Sesimbra e Azeitão", "#8AC17D"),
-    PALMELA_SETUBAL("Palmela e Setúbal", "#6799D2"),
+    BARREIRO("Barreiro", "#F39A54"),
+    MOITA("Moita", "#E8D35B"),
+    MONTIJO("Montijo", "#8AC17D"),
+    SETUBAL("Setúbal", "#6799D2"),
+    PALMELA("Palmela", "#A993D5"),
     TRANSPORTES("Transportes", "#707A89");
 
     private final String nomeApresentacao;
