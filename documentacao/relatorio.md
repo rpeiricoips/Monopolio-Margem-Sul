@@ -29,7 +29,7 @@ O objetivo é permanecer como último jogador sem falir. Os participantes começ
 
 As 21 localidades compráveis estão distribuídas por sete grupos de cor, um por concelho: Almada (Cacilhas, Costa da Caparica e Trafaria); Seixal (Amora, Corroios e Fernão Ferro); Barreiro (Lavradio, Santo André e Coina); Moita (Alhos Vedros, Baixa da Banheira e Vale da Amoreira); Montijo (Canha, Sarilhos Grandes e Afonsoeiro); Setúbal (Azeitão, Praias do Sado e Alto da Guerra); e Palmela (Pinhal Novo, Quinta do Anjo e Palmela).
 
-Os cinco transportes formam um grupo próprio: Terminal Fluvial de Cacilhas, Metro Sul do Tejo, Fertagus do Fogueteiro, Terminal Fluvial do Barreiro e Fertagus de Setúbal. O restante percurso contém Início, cartas, taxas — incluindo a Portagem da Ponte —, estacionamento e prisão.
+Os quatro transportes formam um grupo próprio: Terminal Fluvial de Cacilhas, Comboios de Portugal, Fertagus e Terminal Fluvial do Barreiro. O restante percurso contém Início, cartas, taxas — incluindo a Portagem da Ponte —, estacionamento e prisão.
 
 ### 1.3 Cartas, dados e dificuldade
 

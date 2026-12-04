@@ -1,8 +1,10 @@
 package pt.poo.margemsul;
 
 import javafx.application.Application;
+import javafx.geometry.Rectangle2D;
 import javafx.scene.Scene;
 import javafx.scene.image.Image;
+import javafx.stage.Screen;
 import javafx.stage.Stage;
 import java.util.List;
 import java.util.Optional;
@@ -23,8 +25,9 @@ public final class AplicacaoPrincipal extends Application {
         var logo = getClass().getResource("/imagens/logotipo-margem-sul.png");
         if (logo != null) stage.getIcons().add(new Image(logo.toExternalForm()));
         mostrarEcraInicial();
-        stage.setMinWidth(1200);
-        stage.setMinHeight(760);
+        // Keep the window within the usable screen area while allowing smaller displays.
+        stage.setMinWidth(950);
+        stage.setMinHeight(560);
         stage.setMaximized(true);
         stage.show();
     }
@@ -40,7 +43,10 @@ public final class AplicacaoPrincipal extends Application {
 
     private void mostrarEcraJogo(ControladorJogo controlador, List<Optional<Image>> fotografiasJogadores) {
         EcraJogo ecra = new EcraJogo(controlador, fotografiasJogadores, this::mostrarEcraInicial);
-        stage.setScene(new Scene(ecra, 1360, 860));
+        Rectangle2D areaUtil = Screen.getPrimary().getVisualBounds();
+        double largura = Math.min(1360, Math.max(950, areaUtil.getWidth() - 16));
+        double altura = Math.min(860, Math.max(560, areaUtil.getHeight() - 42));
+        stage.setScene(new Scene(ecra, largura, altura));
         stage.getScene().getStylesheets().add(getClass().getResource("/estilos/tema.css").toExternalForm());
     }
 

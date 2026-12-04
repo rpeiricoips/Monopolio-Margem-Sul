@@ -432,7 +432,7 @@ def construir_conteudo():
     conteudo.append(paragrafo("As ações de compra, melhoria, lançamento e fim de turno só ficam disponíveis quando o estado da sessão as permite. Campos vazios, nomes repetidos e nomes com mais de 18 caracteres são rejeitados no menu.", "body_small"))
 
     conteudo.extend([PageBreak(), paragrafo("2. Tabuleiro, dificuldade e pontuação", "h1")])
-    conteudo.append(paragrafo("O percurso tem 40 casas e inclui 22 localidades e cinco propriedades de transporte. As outras casas incluem Início, cartas, taxas, estacionamento e prisão. O percurso representa a margem sul do Tejo, de Cacilhas e Almada até ao eixo Palmela-Setúbal, com travessias fluviais e ligações ferroviárias.", "body"))
+    conteudo.append(paragrafo("O percurso tem 40 casas e inclui 21 localidades e quatro propriedades de transporte. As outras casas incluem Início, cartas, taxas, estacionamento e prisão. O percurso representa a margem sul do Tejo, de Cacilhas e Almada até ao eixo Palmela-Setúbal, com travessias fluviais e ligações ferroviárias.", "body"))
     conteudo.append(paragrafo("Grupos de propriedades", "h2"))
     grupos = [
         [paragrafo("Grupo", "cell_bold"), paragrafo("Exemplos de casas", "cell_bold")],
@@ -443,7 +443,7 @@ def construir_conteudo():
         [paragrafo("Montijo e Alcochete", "cell"), paragrafo("Montijo, Alcochete, Samouco, Afonsoeiro", "cell")],
         [paragrafo("Sesimbra e Azeitão", "cell"), paragrafo("Sesimbra, Azeitão, Quinta do Conde", "cell")],
         [paragrafo("Palmela e Setúbal", "cell"), paragrafo("Palmela, Setúbal, Pinhal Novo, Quinta do Anjo", "cell")],
-        [paragrafo("Transportes", "cell"), paragrafo("Terminais fluviais, Metro Sul do Tejo e Fertagus", "cell")],
+        [paragrafo("Transportes", "cell"), paragrafo("Terminais fluviais, Fertagus e Comboios de Portugal", "cell")],
     ]
     conteudo.append(tabela_formatada(grupos, [148, 344]))
     conteudo.extend([Spacer(1, 12), paragrafo("Níveis de dificuldade", "h2")])

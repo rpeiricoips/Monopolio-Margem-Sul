@@ -6,8 +6,11 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Alert;
 import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
+import javafx.scene.image.Image;
+import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.stage.Window;
 import pt.poo.margemsul.modelo.CasaTabuleiro;
@@ -57,7 +60,9 @@ final class JanelaInformacaoCasa {
         Label descricao = new Label(descricaoDe(casa, sessao));
         descricao.getStyleClass().add("descricao-informacao-casa");
         descricao.setWrapText(true);
-        content.getChildren().addAll(categoria, nome, descricao);
+        content.getChildren().addAll(categoria, nome);
+        ImagensProjeto.daCasa(casa).ifPresent(imagem -> content.getChildren().add(criarImagem(imagem)));
+        content.getChildren().add(descricao);
 
         GridPane details = new GridPane();
         details.setHgap(10);
@@ -92,6 +97,22 @@ final class JanelaInformacaoCasa {
         }
         if (!details.getChildren().isEmpty()) content.getChildren().add(details);
         return content;
+    }
+
+    private static StackPane criarImagem(Image imagem) {
+        ImageView vista = new ImageView(imagem);
+        vista.getStyleClass().add("imagem-informacao-casa");
+        vista.setFitWidth(450);
+        vista.setFitHeight(205);
+        vista.setPreserveRatio(true);
+        vista.setSmooth(true);
+        StackPane moldura = new StackPane(vista);
+        moldura.getStyleClass().add("moldura-informacao-casa");
+        moldura.setAlignment(Pos.CENTER);
+        moldura.setPrefWidth(450);
+        moldura.setPrefHeight(215);
+        moldura.setMaxWidth(450);
+        return moldura;
     }
 
     private static void adicionarIndicador(GridPane grid, int column, int row, String titulo, String valor) {
