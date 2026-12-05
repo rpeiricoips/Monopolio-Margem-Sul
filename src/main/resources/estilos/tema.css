@@ -274,7 +274,7 @@
 }
 .face-dado.rolling { -fx-border-color: #83c95c; -fx-border-width: 2px; }
 .ponto-dado { -fx-fill: #174a36; }
-.soma-dados { -fx-text-fill: #208b5a; -fx-font-size: 19px; -fx-font-weight: 900; -fx-padding: 0 2px; }
+.soma-dados { -fx-text-fill: #208b5a; -fx-font-size: 14px; -fx-font-weight: 900; -fx-padding: 0 2px; }
 .linha-jogador {
     -fx-background-color: #edf5ee;
     -fx-border-width: 0 0 0 3px;
