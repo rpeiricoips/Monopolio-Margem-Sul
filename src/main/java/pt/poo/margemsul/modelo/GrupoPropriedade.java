@@ -9,6 +9,7 @@ public enum GrupoPropriedade {
     MONTIJO("Montijo", "#8AC17D"),
     SETUBAL("Setúbal", "#6799D2"),
     PALMELA("Palmela", "#A993D5"),
+    SESIMBRA("Sesimbra", "#405D9B"),
     TRANSPORTES("Transportes", "#707A89");
 
     private final String nomeApresentacao;

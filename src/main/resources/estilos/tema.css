@@ -152,7 +152,7 @@
     -fx-border-width: 2px;
     -fx-effect: dropshadow(gaussian, rgba(76,166,68,0.65), 12, 0.28, 0, 0);
 }
-.categoria-casa { -fx-font-size: 6px; -fx-font-weight: 900; -fx-padding: 0; -fx-background-radius: 2px; -fx-text-overrun: clip; }
+.categoria-casa { -fx-font-size: 6px; -fx-font-weight: 900; -fx-padding: 2px 2px; -fx-background-radius: 2px; -fx-text-overrun: clip; }
 .nome-casa { -fx-font-size: 7.2px; -fx-font-weight: 700; -fx-text-alignment: center; -fx-text-fill: #283630; -fx-text-overrun: clip; -fx-line-spacing: 0px; }
 .miniatura-casa-tabuleiro { -fx-effect: dropshadow(gaussian, rgba(16, 61, 45, 0.18), 3, 0.08, 0, 1); }
 .tooltip {

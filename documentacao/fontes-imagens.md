@@ -1,6 +1,6 @@
 # Fontes das imagens
 
-As fotografias abaixo foram obtidas no Wikimedia Commons. Os ficheiros locais são imagens redimensionadas até 640 px, com proporção original preservada, usadas nas cartas das localidades; cada página de origem indica a licença e as condições de reutilização. As ilustrações de cartas e transportes foram recortadas da imagem fornecida pelo utilizador.
+As fotografias abaixo foram obtidas no Wikimedia Commons e redimensionadas para o projeto, com proporção preservada; cada página de origem indica a licença e as condições de reutilização. As ilustrações de cartas e transportes foram recortadas da imagem fornecida pelo utilizador.
 
 | Ficheiro no projeto | Autor | Licença | Origem / observação |
 |---|---|---|---|
@@ -25,6 +25,8 @@ As fotografias abaixo foram obtidas no Wikimedia Commons. Os ficheiros locais s�
 | `pinhal-novo.png` | Paulo Juntas | CC BY-SA 2.5 | [Vista de Pinhal Novo](https://commons.wikimedia.org/wiki/File:Vista_de_Pinhal_Novo.JPG) |
 | `quinta-do-anjo.png` | Ángel M. Felicísimo | CC BY 2.0 | [Hipogeu 1 de Quinta do Anjo](https://commons.wikimedia.org/wiki/File:Hipogeo_1_de_Quinta_do_Anjo_(50451293506).jpg) |
 | `palmela.png` | Vitor Oliveira | CC BY-SA 2.0 | [Palmela - Portugal](https://commons.wikimedia.org/wiki/File:Palmela_-_Portugal_(49493069242).jpg) |
+| `quinta-do-conde.jpg` | Xuaxo | CC BY-SA 3.0 | [Quinta do Conde, Sesimbra](https://commons.wikimedia.org/wiki/File:Quinta_Conde_20080810.jpg) |
+| `sesimbra.jpg` | Paulo Juntas | CC BY-SA 3.0 | [Vista de Sesimbra](https://commons.wikimedia.org/wiki/File:Vista_de_Sesimbra.jpg) |
 
 ## Ilustrações fornecidas pelo utilizador
 

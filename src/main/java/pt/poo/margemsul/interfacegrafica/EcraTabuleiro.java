@@ -355,6 +355,8 @@ public final class EcraTabuleiro extends StackPane {
         private final Label proprietario = new Label();
         private final HBox pecas = new HBox(1);
         private final Tooltip dicaCasa = new Tooltip();
+        private String corCategoria = "#DCEFE1";
+        private String corTextoCategoria = "#173D2D";
         private ScaleTransition animacaoAterragem;
 
         private CasaVisualTabuleiro() {
@@ -402,7 +404,9 @@ public final class EcraTabuleiro extends StackPane {
             miniatura.setFitHeight(tamanho * (titulo.getText().length() > 22 ? 0.15 : 0.18));
             double tamanhoLetra = tamanho < 48 ? 7.5 : tamanho < 56 ? 8.4 : 9.1;
             titulo.setStyle("-fx-font-size: " + tamanhoLetra + "px;");
-            categoria.setStyle("-fx-font-size: " + Math.max(6.2, tamanhoLetra - 2.1) + "px;");
+            double margemFaixa = Math.max(2.0, Math.min(3.5, tamanho * 0.055));
+            categoria.setPadding(new Insets(margemFaixa, 2, margemFaixa, 2));
+            aplicarEstiloCategoria(Math.max(6.2, tamanhoLetra - 2.1));
             proprietario.setStyle("-fx-font-size: " + Math.max(6.0, tamanhoLetra - 1.8) + "px;");
             titulo.setMaxWidth(tamanho - 5);
             categoria.setMaxWidth(tamanho - 4);
@@ -427,10 +431,11 @@ public final class EcraTabuleiro extends StackPane {
             miniatura.setAccessibleText(imagem.isPresent() ? "Imagem de " + casa.nome() : null);
             miniatura.setVisible(imagem.isPresent());
             miniatura.setManaged(imagem.isPresent());
-            String cor = casa instanceof CasaPropriedade propriedade ? propriedade.grupo().cor() : "#DCEFE1";
-            String textoCategoria = casa instanceof CasaPropriedade propriedade
+            corCategoria = casa instanceof CasaPropriedade propriedade ? propriedade.grupo().cor() : "#DCEFE1";
+            corTextoCategoria = casa instanceof CasaPropriedade propriedade
                     && propriedade.grupo() == pt.poo.margemsul.modelo.GrupoPropriedade.TRANSPORTES ? "white" : "#173D2D";
-            categoria.setStyle("-fx-background-color: " + cor + "; -fx-text-fill: " + textoCategoria + ";");
+            double tamanhoLetraCategoria = tamanhoCasa < 48 ? 6.2 : tamanhoCasa < 56 ? 6.3 : 7.0;
+            aplicarEstiloCategoria(tamanhoLetraCategoria);
             if (casa instanceof CasaPropriedade propriedade) {
                 boolean mostrarPreco = propriedade.grupo() != pt.poo.margemsul.modelo.GrupoPropriedade.TRANSPORTES;
                 proprietario.setText(propriedade.proprietario() == null
@@ -453,6 +458,11 @@ public final class EcraTabuleiro extends StackPane {
                 pecas.getChildren().add(avatar);
             }
             setOpacity(jogadores.stream().anyMatch(jogador -> jogador.estaFalido() && jogador.posicao() == indice) ? 0.60 : 1.0);
+        }
+
+        private void aplicarEstiloCategoria(double tamanhoLetra) {
+            categoria.setStyle("-fx-font-size: " + tamanhoLetra + "px; -fx-background-color: "
+                    + corCategoria + "; -fx-text-fill: " + corTextoCategoria + ";");
         }
 
         private void destacarAterragem(Runnable aoTerminar) {
@@ -483,6 +493,7 @@ public final class EcraTabuleiro extends StackPane {
                 case "Baixa da Banheira" -> "Baixa da\nBanheira";
                 case "Vale da Amoreira" -> "Vale da\nAmoreira";
                 case "Sarilhos Grandes" -> "Sarilhos\nGrandes";
+                case "Quinta do Conde" -> "Quinta do\nConde";
                 case "Praias do Sado" -> "Praias do\nSado";
                 case "Alto da Guerra" -> "Alto da\nGuerra";
                 case "Parque Livre" -> "Parque\nLivre";
@@ -511,6 +522,7 @@ public final class EcraTabuleiro extends StackPane {
                     case MONTIJO -> "MONTIJO";
                     case SETUBAL -> "SETÚBAL";
                     case PALMELA -> "PALMELA";
+                    case SESIMBRA -> "SESIMBRA";
                     case TRANSPORTES -> "TRANSP.";
                 };
             }
