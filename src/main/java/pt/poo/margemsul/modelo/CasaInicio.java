@@ -7,6 +7,6 @@ public final class CasaInicio extends CasaAcao {
 
     @Override
     public void resolver(SessaoJogo jogo, Jogador jogador) {
-        jogo.adicionarMensagem(jogador.nome() + " chegou ao Início.");
+        jogo.definirMensagemEstado(jogador.nome() + " chegou ao Início.");
     }
 }

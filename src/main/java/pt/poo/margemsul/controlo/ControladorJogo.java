@@ -61,10 +61,8 @@ public final class ControladorJogo {
 
     private void atualizarRecorde() {
         for (Jogador jogador : sessao.jogadores()) {
-            if (!jogador.estaFalido() && armazenamentoRecorde.registarSeSuperior(
-                    jogador.nome(), jogador.patrimonioLiquido(), sessao.dificuldade())) {
-                sessao.adicionarMensagem("Novo recorde local: " + jogador.nome() + " com " + jogador.patrimonioLiquido() + " €.");
-            }
+            if (!jogador.estaFalido()) armazenamentoRecorde.registarSeSuperior(
+                    jogador.nome(), jogador.patrimonioLiquido(), sessao.dificuldade());
         }
     }
 }
