@@ -27,7 +27,7 @@ O objetivo é permanecer como último jogador sem falir. Os participantes começ
 
 ### 1.2 Casas e grupos
 
-As 21 localidades compráveis estão distribuídas por sete grupos de cor, um por concelho: Almada (Cacilhas, Costa da Caparica e Trafaria); Seixal (Amora, Corroios e Fernão Ferro); Barreiro (Lavradio, Santo André e Coina); Moita (Alhos Vedros, Baixa da Banheira e Vale da Amoreira); Montijo (Canha, Sarilhos Grandes e Afonsoeiro); Setúbal (Azeitão, Praias do Sado e Alto da Guerra); e Palmela (Pinhal Novo, Quinta do Anjo e Palmela).
+As 22 localidades compráveis estão distribuídas por oito grupos de cor, um por concelho: Almada (Cacilhas e Costa da Caparica); Seixal (Amora, Corroios e Fernão Ferro); Barreiro (Lavradio, Santo André e Coina); Moita (Alhos Vedros, Baixa da Banheira e Vale da Amoreira); Montijo (Canha, Sarilhos Grandes e Afonsoeiro); Setúbal (Azeitão, Praias do Sado e Alto da Guerra); Palmela (Pinhal Novo, Quinta do Anjo e Palmela); e Sesimbra (Quinta do Conde e Sesimbra).
 
 Os quatro transportes formam um grupo próprio: Terminal Fluvial de Cacilhas, Comboios de Portugal, Fertagus e Terminal Fluvial do Barreiro. O restante percurso contém Início, cartas, taxas — incluindo a Portagem da Ponte —, estacionamento e prisão.
 

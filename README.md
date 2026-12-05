@@ -62,7 +62,7 @@ A documentação HTML é criada em `target/site/apidocs/`.
 
 ## Grupos de localidades
 
-As 21 localidades compráveis estão divididas por sete grupos de cor, um por concelho: Almada, Seixal, Barreiro, Moita, Montijo, Setúbal e Palmela. Cada grupo tem três localidades. Os quatro transportes formam um grupo separado: os terminais fluviais de Cacilhas e do Barreiro, a Fertagus e Comboios de Portugal.
+As 22 localidades compráveis estão divididas por oito grupos de cor, um por concelho: Almada (Cacilhas e Costa da Caparica), Seixal, Barreiro, Moita, Montijo, Setúbal, Palmela e Sesimbra (Quinta do Conde e Sesimbra). Os outros seis grupos têm três localidades cada. Os quatro transportes formam um grupo separado: os terminais fluviais de Cacilhas e do Barreiro, a Fertagus e Comboios de Portugal.
 
 ## Estrutura
 

@@ -39,6 +39,8 @@ final class ImagensProjeto {
                 };
                 return imagem == null ? Optional.empty() : Optional.of("cartas/" + imagem);
             }
+            if (propriedade.nome().equals("Sesimbra")) return Optional.of("localidades/sesimbra.jpg");
+            if (propriedade.nome().equals("Quinta do Conde")) return Optional.of("localidades/quinta-do-conde.jpg");
             return Optional.of("localidades/" + slug(propriedade.nome()) + ".png");
         }
         if (casa instanceof CasaCarta carta) {
