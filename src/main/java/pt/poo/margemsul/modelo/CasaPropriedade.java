@@ -54,23 +54,40 @@ public final class CasaPropriedade extends CasaTabuleiro {
         nivel = 0;
     }
 
-    /** Calcula a renda aplicando conjunto completo, melhorias e dificuldade. */
+    /** Calcula a renda; os transportes seguem a tabela por quantidade de cartas detidas. */
     public int renda(NivelDificuldade dificuldade, boolean grupoCompleto) {
-        double fatorGrupo = grupoCompleto && grupo != GrupoPropriedade.TRANSPORTES ? 2.0 : 1.0;
+        if (grupo == GrupoPropriedade.TRANSPORTES) {
+            int quantidade = Math.max(1, transportesDetidosPeloProprietario());
+            return switch (quantidade) {
+                case 2 -> 50;
+                case 3 -> 100;
+                case 4 -> 200;
+                default -> 25;
+            };
+        }
+        double fatorGrupo = grupoCompleto ? 2.0 : 1.0;
         double fatorMelhoria = 1.0 + (0.65 * nivel);
         return (int) Math.round(rendaBase * fatorGrupo * fatorMelhoria * dificuldade.multiplicadorRenda());
+    }
+
+    /** @return quantos transportes pertencem ao proprietário desta carta */
+    public int transportesDetidosPeloProprietario() {
+        if (grupo != GrupoPropriedade.TRANSPORTES || proprietario == null) return 0;
+        return (int) proprietario.propriedades().stream()
+                .filter(propriedade -> propriedade.grupo() == GrupoPropriedade.TRANSPORTES)
+                .count();
     }
 
     @Override
     public void resolver(SessaoJogo jogo, Jogador jogador) {
         if (proprietario == null) {
             jogo.definirPropriedadePendente(this);
-            jogo.adicionarMensagem(jogador.nome() + " encontrou " + nome() + ", disponível por " + precoCompra + " €.");
+            jogo.definirMensagemEstado(jogador.nome() + " encontrou " + nome() + ", disponível por " + precoCompra + " €.");
         } else if (proprietario != jogador && !proprietario.estaFalido()) {
             int renda = renda(jogo.dificuldade(), jogo.possuiGrupoCompleto(proprietario, grupo));
             jogo.cobrar(jogador, renda, proprietario, "renda de " + nome());
         } else {
-            jogo.adicionarMensagem(jogador.nome() + " chegou à sua propriedade " + nome() + ".");
+            jogo.definirMensagemEstado(jogador.nome() + " chegou à sua propriedade " + nome() + ".");
         }
     }
 }

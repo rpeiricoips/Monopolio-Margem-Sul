@@ -21,7 +21,7 @@ public final class SessaoJogo {
     private final NivelDificuldade dificuldade;
     private final List<Jogador> jogadores;
     private final LancadorDados lancadorDados = new LancadorDados();
-    private final List<String> historicoRecente = new ArrayList<>();
+    private String mensagemEstado = "";
     private int indiceJogadorAtual;
     private int ronda = 1;
     private boolean jaLancouDados;
@@ -52,7 +52,7 @@ public final class SessaoJogo {
             jogadoresCriados.add(new Jogador(nomesNormalizados.get(i), CORES_JOGADORES.get(i), dificuldade.saldoInicial()));
         }
         this.jogadores = jogadoresCriados;
-        adicionarMensagem("A partida começou no nível " + dificuldade.nomeApresentacao() + ".");
+        definirMensagemEstado("A partida começou no nível " + dificuldade.nomeApresentacao() + ".");
     }
 
     /** @return o tabuleiro desta partida */
@@ -84,9 +84,6 @@ public final class SessaoJogo {
     /** @return se o jogador atual já lançou os dados neste turno */
     public boolean jaLancouDados() { return jaLancouDados; }
 
-    /** @return as mensagens mais recentes, da mais antiga para a mais recente */
-    public List<String> historicoRecente() { return Collections.unmodifiableList(historicoRecente); }
-
     /** @return vencedor quando a partida termina, ou null enquanto decorre */
     public Jogador vencedor() {
         if (estado != EstadoPartida.TERMINADA) return null;
@@ -105,31 +102,31 @@ public final class SessaoJogo {
         if (jogador.estaPreso()) return resolverTentativaPrisao(jogador, lancar);
         moverEResolver(jogador, lancar);
         verificarVencedor();
-        return new ResultadoTurno(lancar, ultimaMensagem());
+        return new ResultadoTurno(lancar, mensagemEstado);
     }
 
     private ResultadoTurno resolverTentativaPrisao(Jogador jogador, LancamentoDados lancar) {
         boolean duplos = lancar.primeiroDado() == lancar.segundoDado();
         if (duplos) {
             jogador.libertarDaPrisao();
-            adicionarMensagem(jogador.nome() + " lançou duplos e saiu da prisão.");
+            definirMensagemEstado(jogador.nome() + " lançou duplos e saiu da prisão.");
         } else {
             jogador.registarTentativaPrisao();
             if (jogador.tentativasPrisao() < 3) {
-                adicionarMensagem(jogador.nome() + " não lançou duplos e continua preso (tentativa "
+                definirMensagemEstado(jogador.nome() + " não lançou duplos e continua preso (tentativa "
                         + jogador.tentativasPrisao() + " de 3).");
                 verificarVencedor();
-                return new ResultadoTurno(lancar, ultimaMensagem());
+                return new ResultadoTurno(lancar, mensagemEstado);
             }
-            adicionarMensagem(jogador.nome() + " falhou três tentativas e tem de pagar a fiança de "
+            definirMensagemEstado(jogador.nome() + " falhou três tentativas e tem de pagar a fiança de "
                     + FIANCA_PRISAO + " €.");
             cobrar(jogador, FIANCA_PRISAO, null, "fiança depois de três tentativas");
-            if (jogador.estaFalido()) return new ResultadoTurno(lancar, ultimaMensagem());
+            if (jogador.estaFalido()) return new ResultadoTurno(lancar, mensagemEstado);
             jogador.libertarDaPrisao();
         }
         moverEResolver(jogador, lancar);
         verificarVencedor();
-        return new ResultadoTurno(lancar, ultimaMensagem());
+        return new ResultadoTurno(lancar, mensagemEstado);
     }
 
     private void moverEResolver(Jogador jogador, LancamentoDados lancar) {
@@ -139,7 +136,7 @@ public final class SessaoJogo {
             creditar(jogador, BONUS_INICIO, "passagem pelo Início");
         }
         jogador.moverPara(destino);
-        adicionarMensagem(jogador.nome() + " lançou " + lancar.primeiroDado() + " + " + lancar.segundoDado() + " e avançou para "
+        definirMensagemEstado(jogador.nome() + " lançou " + lancar.primeiroDado() + " + " + lancar.segundoDado() + " e avançou para "
                 + tabuleiro.casaNaPosicao(destino).nome() + ".");
         resolverCasaAtual(jogador);
     }
@@ -152,7 +149,7 @@ public final class SessaoJogo {
         if (!jogador.estaPreso()) throw new IllegalStateException("Só um jogador preso pode pagar a fiança.");
         if (!jogador.debitar(FIANCA_PRISAO)) throw new IllegalStateException("Não tens dinheiro suficiente para pagar a fiança.");
         jogador.libertarDaPrisao();
-        adicionarMensagem(jogador.nome() + " pagou " + FIANCA_PRISAO + " € e saiu da prisão.");
+        definirMensagemEstado(jogador.nome() + " pagou " + FIANCA_PRISAO + " € e saiu da prisão.");
     }
 
     /** Compra a propriedade onde o jogador atual parou. */
@@ -167,7 +164,7 @@ public final class SessaoJogo {
         }
         propriedadePendente.definirProprietario(jogador);
         jogador.adicionarPropriedade(propriedadePendente);
-        adicionarMensagem(jogador.nome() + " comprou " + propriedadePendente.nome() + " por "
+        definirMensagemEstado(jogador.nome() + " comprou " + propriedadePendente.nome() + " por "
                 + propriedadePendente.precoCompra() + " €.");
         propriedadePendente = null;
     }
@@ -197,7 +194,7 @@ public final class SessaoJogo {
             throw new IllegalStateException("Não tens dinheiro suficiente para construir.");
         }
         propriedade.adicionarMelhoria();
-        adicionarMensagem(jogadorAtual().nome() + " melhorou " + propriedade.nome() + " para o nível "
+        definirMensagemEstado(jogadorAtual().nome() + " melhorou " + propriedade.nome() + " para o nível "
                 + propriedade.nivel() + ".");
     }
 
@@ -211,7 +208,7 @@ public final class SessaoJogo {
             indiceJogadorAtual = (indiceJogadorAtual + 1) % jogadores.size();
             if (indiceJogadorAtual == 0 && indiceAnterior != 0) ronda++;
         } while (jogadores.get(indiceJogadorAtual).estaFalido());
-        adicionarMensagem("Turno de " + jogadorAtual().nome() + ".");
+        definirMensagemEstado("Turno de " + jogadorAtual().nome() + ".");
         verificarVencedor();
     }
 
@@ -231,7 +228,7 @@ public final class SessaoJogo {
     public void creditar(Jogador jogador, int valor, String motivo) {
         if (jogador.estaFalido() || valor <= 0) return;
         jogador.creditar(valor);
-        adicionarMensagem(jogador.nome() + " recebeu " + valor + " €: " + motivo + ".");
+        definirMensagemEstado(jogador.nome() + " recebeu " + valor + " €: " + motivo + ".");
     }
 
     /** Cobra dinheiro; se não chegar, declara falência e transfere ou liberta os bens. */
@@ -241,10 +238,10 @@ public final class SessaoJogo {
         devedor.debitar(paid);
         if (credor != null && !credor.estaFalido()) credor.creditar(paid);
         if (paid == valor) {
-            adicionarMensagem(devedor.nome() + " pagou " + valor + " €: " + motivo + ".");
+            definirMensagemEstado(devedor.nome() + " pagou " + valor + " €: " + motivo + ".");
             return;
         }
-        adicionarMensagem(devedor.nome() + " não conseguiu pagar " + valor + " € e entrou em falência.");
+        definirMensagemEstado(devedor.nome() + " não conseguiu pagar " + valor + " € e entrou em falência.");
         List<CasaPropriedade> held = new ArrayList<>(devedor.propriedades());
         for (CasaPropriedade propriedade : held) {
             devedor.removerPropriedade(propriedade);
@@ -266,7 +263,7 @@ public final class SessaoJogo {
         int saldoAnterior = jogador.saldo();
         int posicaoAnterior = jogador.posicao();
         String nomeBaralho = tabuleiro.casaNaPosicao(posicaoAnterior).nome();
-        adicionarMensagem("Carta: " + carta.descricao());
+        definirMensagemEstado("Carta: " + carta.descricao());
         carta.aplicar(this, jogador);
         String destino = jogador.posicao() == posicaoAnterior
                 ? null : tabuleiro.casaNaPosicao(jogador.posicao()).nome();
@@ -278,16 +275,13 @@ public final class SessaoJogo {
         int start = jogador.posicao();
         if (destino < start) creditar(jogador, BONUS_INICIO, "passagem pelo Início numa viagem");
         jogador.moverPara(destino);
-        adicionarMensagem(jogador.nome() + " viajou para " + tabuleiro.casaNaPosicao(destino).nome() + ": " + motivo);
+        definirMensagemEstado(jogador.nome() + " viajou para " + tabuleiro.casaNaPosicao(destino).nome() + ": " + motivo);
         resolverCasaAtual(jogador);
         verificarVencedor();
     }
 
-    /** Regista uma mensagem no histórico limitado da partida. */
-    public void adicionarMensagem(String mensagem) {
-        historicoRecente.add(mensagem);
-        if (historicoRecente.size() > 10) historicoRecente.remove(0);
-    }
+    /** Atualiza apenas o estado visível da ação atual, sem guardar um histórico. */
+    public void definirMensagemEstado(String mensagem) { mensagemEstado = mensagem; }
 
     private void resolverCasaAtual(Jogador jogador) {
         propriedadePendente = null;
@@ -307,6 +301,4 @@ public final class SessaoJogo {
         long jogadoresAtivos = jogadores.stream().filter(jogador -> !jogador.estaFalido()).count();
         if (jogadoresAtivos <= 1) estado = EstadoPartida.TERMINADA;
     }
-
-    private String ultimaMensagem() { return historicoRecente.isEmpty() ? "" : historicoRecente.get(historicoRecente.size() - 1); }
 }

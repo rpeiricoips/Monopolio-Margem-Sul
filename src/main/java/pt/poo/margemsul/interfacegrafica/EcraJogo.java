@@ -1,8 +1,10 @@
 package pt.poo.margemsul.interfacegrafica;
 
 import java.util.Locale;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import javafx.application.Platform;
 import javafx.animation.FadeTransition;
 import javafx.animation.ParallelTransition;
@@ -18,7 +20,6 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
-import javafx.scene.control.TextArea;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -32,7 +33,7 @@ import pt.poo.margemsul.modelo.CasaTabuleiro;
 import pt.poo.margemsul.modelo.CartaRetirada;
 import pt.poo.margemsul.modelo.SessaoJogo;
 import pt.poo.margemsul.modelo.EstadoPartida;
-import pt.poo.margemsul.modelo.Recorde;
+import pt.poo.margemsul.modelo.CasaPropriedade;
 import pt.poo.margemsul.modelo.Jogador;
 
 /** Vista principal da partida, com o tabuleiro e as ações de turno. */
@@ -47,11 +48,10 @@ public final class EcraJogo extends BorderPane {
     private final Label rotuloSaldo = new Label();
     private final Label rotuloPatrimonio = new Label();
     private final Label rotuloCasaAtual = new Label();
-    private final Label rotuloRecorde = new Label();
     private final VistaDados vistaDados = new VistaDados();
     private final Label rotuloEstado = new Label();
-    private final VBox areaJogadores = new VBox(8);
-    private final TextArea activity = new TextArea();
+    private final VBox areaJogadores = new VBox(10);
+    private final Set<Jogador> detalhesPropriedadesAbertos = new HashSet<>();
     private final StackPane sobreposicaoCarta = new StackPane();
     private final Button botaoLancamento = new Button("Lançar os dados");
     private final Button botaoPagarFianca = new Button("Pagar fiança · 50 €");
@@ -134,28 +134,18 @@ public final class EcraJogo extends BorderPane {
         coluna.getStyleClass().add("painel-lateral");
         coluna.setPadding(new Insets(4, 2, 8, 2));
 
-        VBox cartaoRecorde = new VBox(7);
-        cartaoRecorde.getStyleClass().add("cartao-recorde");
-        cartaoRecorde.setPadding(new Insets(15));
-        Label tituloPontuacao = new Label("RECORDE MÁXIMO");
-        tituloPontuacao.getStyleClass().add("etiqueta");
-        rotuloRecorde.getStyleClass().add("recorde-em-linha");
-        rotuloRecorde.setWrapText(true);
-        cartaoRecorde.getChildren().addAll(tituloPontuacao, rotuloRecorde);
+        VBox cartaoJogadores = new VBox(10);
+        cartaoJogadores.getStyleClass().add("cartao-informacao");
+        cartaoJogadores.setPadding(new Insets(13));
+        areaJogadores.getStyleClass().add("lista-jogadores-detalhada");
+        Label tituloJogadores = new Label("JOGADORES EM PARTIDA");
+        tituloJogadores.getStyleClass().add("etiqueta");
+        Label descricaoJogadores = new Label("Saldo, património, posição e cartas de propriedade. Sorte e Margem aplicam-se de imediato.");
+        descricaoJogadores.getStyleClass().add("texto-secundario");
+        descricaoJogadores.setWrapText(true);
+        cartaoJogadores.getChildren().addAll(tituloJogadores, descricaoJogadores, areaJogadores);
 
-        VBox cartaoHistorico = new VBox(8);
-        cartaoHistorico.getStyleClass().add("cartao-informacao");
-        cartaoHistorico.setPadding(new Insets(13));
-        Label tituloHistorico = new Label("HISTÓRICO DA PARTIDA");
-        tituloHistorico.getStyleClass().add("etiqueta");
-        activity.setEditable(false);
-        activity.setWrapText(true);
-        activity.setPrefRowCount(15);
-        activity.setPrefHeight(440);
-        activity.getStyleClass().add("historico-atividade");
-        cartaoHistorico.getChildren().addAll(tituloHistorico, activity);
-
-        coluna.getChildren().addAll(cartaoRecorde, cartaoHistorico);
+        coluna.getChildren().add(cartaoJogadores);
         return coluna;
     }
 
@@ -202,19 +192,12 @@ public final class EcraJogo extends BorderPane {
         cartaoDados.getChildren().addAll(tituloDados, vistaDados, botaoLancamento, botaoPagarFianca,
                 botaoCompra, botaoMelhoria, botaoTerminarTurno);
 
-        VBox cartaoJogadores = new VBox(8);
-        cartaoJogadores.getStyleClass().add("cartao-informacao");
-        cartaoJogadores.setPadding(new Insets(14));
-        Label tituloJogadores = new Label("JOGADORES");
-        tituloJogadores.getStyleClass().add("etiqueta");
-        cartaoJogadores.getChildren().addAll(tituloJogadores, areaJogadores);
-
         rotuloEstado.getStyleClass().add("texto-estado");
         rotuloEstado.setWrapText(true);
         Label ajuda = new Label("Conjunto completo duplica a renda. As melhorias vão do nível 1 ao 3.");
         ajuda.getStyleClass().add("texto-secundario");
         ajuda.setWrapText(true);
-        coluna.getChildren().addAll(cartaoJogador, cartaoDados, cartaoJogadores, rotuloEstado, new Separator(), ajuda);
+        coluna.getChildren().addAll(cartaoJogador, cartaoDados, rotuloEstado, new Separator(), ajuda);
         return coluna;
     }
 
@@ -321,34 +304,111 @@ public final class EcraJogo extends BorderPane {
         areaJogadores.getChildren().clear();
         for (int indice = 0; indice < sessao.jogadores().size(); indice++) {
             Jogador jogador = sessao.jogadores().get(indice);
-            VistaAvatar avatar = new VistaAvatar(30);
-            avatar.atualizar(fotografiaDoJogador(indice), jogador.nome(), jogador.cor());
-            Label nome = new Label((jogador == atual ? "▶  " : "") + jogador.nome());
-            nome.getStyleClass().add("nome-jogador-linha");
-            Label saldoJogador = new Label(formatarDinheiro(jogador.saldo())
-                    + (jogador.estaFalido() ? "   ·   Falido" : ""));
-            saldoJogador.getStyleClass().add("saldo-jogador-linha");
-            VBox identificacao = new VBox(2, nome, saldoJogador);
-            HBox row = new HBox(8, avatar, identificacao);
-            row.getStyleClass().add("linha-jogador");
-            if (jogador == atual) row.getStyleClass().add("jogador-ativo");
-            if (jogador.estaFalido()) row.getStyleClass().add("falido");
-            row.setStyle("-fx-border-color: transparent transparent transparent " + jogador.cor() + ";");
-            row.setMaxWidth(Double.MAX_VALUE);
-            areaJogadores.getChildren().add(row);
+            areaJogadores.getChildren().add(criarCartaoDetalheJogador(jogador, indice, atual, sessao));
         }
-        Recorde pontuacao = controlador.recorde();
-        rotuloRecorde.setText(pontuacao.temRegisto()
-                ? pontuacao.nomeJogador() + "  ·  " + formatarDinheiro(pontuacao.pontuacao()) + "  ·  " + pontuacao.dificuldade()
-                : "Ainda sem recorde");
-        activity.setText(String.join("\n", sessao.historicoRecente()));
-        activity.positionCaret(activity.getLength());
         if (sessao.estado() == EstadoPartida.TERMINADA && sessao.vencedor() != null) {
             rotuloEstado.setText("🏆 " + sessao.vencedor().nome() + " vence a partida!");
             botaoLancamento.setText("Partida terminada");
         } else if (!controlador.avisoArmazenamento().isBlank()) {
             rotuloEstado.setText(controlador.avisoArmazenamento());
         }
+    }
+
+    private VBox criarCartaoDetalheJogador(Jogador jogador, int indice, Jogador atual, SessaoJogo sessao) {
+        VBox cartao = new VBox(7);
+        cartao.getStyleClass().add("cartao-jogador-detalhe");
+        if (jogador == atual) cartao.getStyleClass().add("jogador-detalhe-ativo");
+        if (jogador.estaFalido()) cartao.getStyleClass().add("jogador-detalhe-falido");
+        cartao.setMaxWidth(Double.MAX_VALUE);
+        cartao.setStyle("-fx-border-color: transparent transparent transparent " + jogador.cor() + ";");
+
+        VistaAvatar avatar = new VistaAvatar(32);
+        avatar.atualizar(fotografiaDoJogador(indice), jogador.nome(), jogador.cor());
+        Label nome = new Label(jogador.nome());
+        nome.getStyleClass().add("nome-jogador-detalhe");
+        nome.setWrapText(true);
+        String estado = jogador.estaFalido() ? "FALIDO"
+                : jogador.estaPreso() ? "PRESO · " + jogador.tentativasPrisao() + "/3"
+                : jogador == atual ? "A JOGAR" : "EM JOGO";
+        Label etiquetaEstado = new Label(estado);
+        etiquetaEstado.getStyleClass().add("estado-jogador-detalhe");
+        if (jogador.estaPreso()) etiquetaEstado.getStyleClass().add("preso");
+        if (jogador.estaFalido()) etiquetaEstado.getStyleClass().add("falido");
+        VBox identificacao = new VBox(4, nome, etiquetaEstado);
+        HBox cabecalho = new HBox(9, avatar, identificacao);
+        cabecalho.setAlignment(Pos.CENTER_LEFT);
+
+        VBox saldo = metricaDetalhe("SALDO", formatarDinheiro(jogador.saldo()));
+        VBox patrimonio = metricaDetalhe("PATRIMÓNIO", formatarDinheiro(jogador.patrimonioLiquido()));
+        HBox indicadores = new HBox(6, saldo, patrimonio);
+        HBox.setHgrow(saldo, Priority.ALWAYS);
+        HBox.setHgrow(patrimonio, Priority.ALWAYS);
+        saldo.setMaxWidth(Double.MAX_VALUE);
+        patrimonio.setMaxWidth(Double.MAX_VALUE);
+
+        String posicao = sessao.tabuleiro().casaNaPosicao(jogador.posicao()).nome();
+        if (jogador.estaPreso()) posicao = "Preso na casa da prisão · tentativa " + jogador.tentativasPrisao() + " de 3";
+        Label localizacao = new Label("Na " + posicao);
+        localizacao.getStyleClass().add("localizacao-jogador");
+        localizacao.setWrapText(true);
+
+        Button botaoPropriedades = new Button();
+        botaoPropriedades.getStyleClass().add("botao-propriedades-jogador");
+        botaoPropriedades.setMaxWidth(Double.MAX_VALUE);
+        botaoPropriedades.setWrapText(true);
+        VBox propriedades = new VBox(5);
+        if (jogador.propriedades().isEmpty()) {
+            Label vazio = new Label("Ainda não adquiriu propriedades.");
+            vazio.getStyleClass().add("texto-secundario");
+            vazio.setWrapText(true);
+            propriedades.getChildren().add(vazio);
+        } else {
+            for (CasaPropriedade propriedade : jogador.propriedades()) {
+                Label nomePropriedade = new Label(propriedade.nome());
+                nomePropriedade.getStyleClass().add("nome-propriedade-jogador");
+                nomePropriedade.setWrapText(true);
+                String desenvolvimento = propriedade.nivel() == 0
+                        ? "Sem melhorias" : "Nível " + propriedade.nivel() + " de 3";
+                Label detalhePropriedade = new Label(propriedade.grupo().nomeApresentacao() + " · "
+                        + formatarDinheiro(propriedade.precoCompra()) + " · " + desenvolvimento);
+                detalhePropriedade.getStyleClass().add("detalhe-propriedade-jogador");
+                VBox linhaPropriedade = new VBox(2, nomePropriedade, detalhePropriedade);
+                linhaPropriedade.getStyleClass().add("propriedade-jogador");
+                linhaPropriedade.setStyle("-fx-border-color: transparent transparent transparent "
+                        + propriedade.grupo().cor() + ";");
+                propriedades.getChildren().add(linhaPropriedade);
+            }
+        }
+        boolean mostrarPropriedades = detalhesPropriedadesAbertos.contains(jogador);
+        propriedades.setVisible(mostrarPropriedades);
+        propriedades.setManaged(mostrarPropriedades);
+        botaoPropriedades.setText(textoBotaoPropriedades(mostrarPropriedades, jogador.propriedades().size()));
+        botaoPropriedades.setOnAction(event -> {
+            boolean mostrar = !propriedades.isVisible();
+            propriedades.setVisible(mostrar);
+            propriedades.setManaged(mostrar);
+            if (mostrar) detalhesPropriedadesAbertos.add(jogador);
+            else detalhesPropriedadesAbertos.remove(jogador);
+            botaoPropriedades.setText(textoBotaoPropriedades(mostrar, jogador.propriedades().size()));
+        });
+
+        cartao.getChildren().addAll(cabecalho, indicadores, localizacao, botaoPropriedades, propriedades);
+        return cartao;
+    }
+
+    private static String textoBotaoPropriedades(boolean aberto, int quantidade) {
+        return (aberto ? "Ocultar" : "Ver") + " propriedades · " + quantidade + (aberto ? "  ▴" : "  ▾");
+    }
+
+    private static VBox metricaDetalhe(String titulo, String valor) {
+        Label etiqueta = new Label(titulo);
+        etiqueta.getStyleClass().add("etiqueta");
+        Label valorLabel = new Label(valor);
+        valorLabel.getStyleClass().add("valor-indicador");
+        valorLabel.setWrapText(true);
+        VBox metrica = new VBox(3, etiqueta, valorLabel);
+        metrica.getStyleClass().addAll("caixa-indicador", "metrica-jogador-detalhe");
+        return metrica;
     }
 
     private Image fotografiaDoJogador(int indice) {

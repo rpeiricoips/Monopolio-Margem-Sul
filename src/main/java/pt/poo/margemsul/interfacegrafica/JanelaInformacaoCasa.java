@@ -147,9 +147,19 @@ final class JanelaInformacaoCasa {
             boolean grupoCompleto = propriedade.proprietario() != null
                     && sessao.possuiGrupoCompleto(propriedade.proprietario(), propriedade.grupo());
             adicionarIndicador(details, 0, 0, "Preço de compra", formatarDinheiro(propriedade.precoCompra()));
-            adicionarIndicador(details, 1, 0, "Renda base", formatarDinheiro(propriedade.rendaBase()));
-            adicionarIndicador(details, 0, 1, "Renda nesta dificuldade",
-                    formatarDinheiro(propriedade.renda(sessao.dificuldade(), grupoCompleto)));
+            boolean transporte = propriedade.grupo() == GrupoPropriedade.TRANSPORTES;
+            if (transporte) {
+                int quantidadeTransportes = propriedade.transportesDetidosPeloProprietario();
+                adicionarIndicador(details, 1, 0, "Transportes do dono",
+                        propriedade.proprietario() == null ? "—" : quantidadeTransportes + " / 4");
+                adicionarIndicador(details, 0, 1, propriedade.proprietario() == null
+                                ? "Renda com 1 transporte" : "Renda atual",
+                        formatarDinheiro(propriedade.renda(sessao.dificuldade(), grupoCompleto)));
+            } else {
+                adicionarIndicador(details, 1, 0, "Renda base", formatarDinheiro(propriedade.rendaBase()));
+                adicionarIndicador(details, 0, 1, "Renda nesta dificuldade",
+                        formatarDinheiro(propriedade.renda(sessao.dificuldade(), grupoCompleto)));
+            }
             adicionarIndicador(details, 1, 1, "Proprietário",
                     propriedade.proprietario() == null ? "Banco" : propriedade.proprietario().nome());
             if (propriedade.grupo() != GrupoPropriedade.TRANSPORTES) {

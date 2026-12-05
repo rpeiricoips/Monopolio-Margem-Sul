@@ -8,6 +8,6 @@ public final class CasaVaiParaPrisao extends CasaAcao {
     @Override
     public void resolver(SessaoJogo jogo, Jogador jogador) {
         jogador.enviarParaPrisao();
-        jogo.adicionarMensagem(jogador.nome() + " vai para a prisão. Pode tentar lançar duplos ou pagar 50 € para sair.");
+        jogo.definirMensagemEstado(jogador.nome() + " vai para a prisão. Pode tentar lançar duplos ou pagar 50 € para sair.");
     }
 }

@@ -7,6 +7,6 @@ public final class CasaPrisao extends CasaAcao {
 
     @Override
     public void resolver(SessaoJogo jogo, Jogador jogador) {
-        jogo.adicionarMensagem(jogador.nome() + " está apenas de visita à prisão.");
+        jogo.definirMensagemEstado(jogador.nome() + " está apenas de visita à prisão.");
     }
 }
