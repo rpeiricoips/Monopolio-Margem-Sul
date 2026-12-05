@@ -13,27 +13,32 @@ import javafx.geometry.VPos;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.StackPane;
+import javafx.scene.layout.VBox;
 import javafx.scene.shape.Circle;
 import javafx.util.Duration;
 import javafx.scene.control.Label;
 import pt.poo.margemsul.modelo.LancamentoDados;
 
 /** Apresenta e anima os dois dados antes de mostrar o resultado da jogada. */
-public final class VistaDados extends HBox {
+public final class VistaDados extends VBox {
     private final FaceDado primeiroDado = new FaceDado();
     private final FaceDado segundoDado = new FaceDado();
-    private final Label somaDados = new Label("—");
+    private final HBox linhaDados = new HBox(9);
+    private final Label somaDados = new Label("Soma: —");
     private final Random aleatorio = new Random();
     private Timeline alteracoesFace;
     private ParallelTransition animacao;
 
-    /** Cria o mostrador com dois dados e o espaço para a soma. */
+    /** Cria o mostrador com os dois dados e a soma numa linha própria. */
     public VistaDados() {
-        super(9);
+        super(3);
         getStyleClass().add("mostrador-dados");
         setAlignment(Pos.CENTER);
+        linhaDados.setAlignment(Pos.CENTER);
+        somaDados.setAlignment(Pos.CENTER);
         somaDados.getStyleClass().add("soma-dados");
-        getChildren().addAll(primeiroDado, segundoDado, somaDados);
+        linhaDados.getChildren().addAll(primeiroDado, segundoDado);
+        getChildren().addAll(linhaDados, somaDados);
         primeiroDado.mostrarValor(1);
         segundoDado.mostrarValor(1);
     }
@@ -69,7 +74,7 @@ public final class VistaDados extends HBox {
             primeiroDado.setScaleY(1);
             segundoDado.setScaleX(1);
             segundoDado.setScaleY(1);
-            somaDados.setText("= " + resultado.somaDados());
+            somaDados.setText("Soma: " + resultado.somaDados());
             somaDados.setAccessibleText("Soma dos dados: " + resultado.somaDados());
             aoTerminar.run();
         });
