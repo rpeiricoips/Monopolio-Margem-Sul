@@ -11,6 +11,9 @@ import pt.poo.margemsul.modelo.CasaPrisao;
 import pt.poo.margemsul.modelo.CasaPropriedade;
 import pt.poo.margemsul.modelo.CasaTabuleiro;
 import pt.poo.margemsul.modelo.CasaVaiParaPrisao;
+import pt.poo.margemsul.modelo.CartaDeslocacao;
+import pt.poo.margemsul.modelo.CartaMonetaria;
+import pt.poo.margemsul.modelo.CartaRetirada;
 import pt.poo.margemsul.modelo.GrupoPropriedade;
 
 /** Localiza as fotografias e ilustrações usadas nas cartas e nas propriedades. */
@@ -54,6 +57,30 @@ final class ImagensProjeto {
 
     static Optional<Image> imagemDoBaralho(String nomeBaralho) {
         return carregar(caminhoDoBaralho(nomeBaralho));
+    }
+
+    /** Escolhe a ilustração da carta retirada, usando o destino ou o efeito quando disponível. */
+    static Optional<Image> imagemDaCarta(CartaRetirada retirada) {
+        if (retirada == null) return Optional.empty();
+
+        if (retirada.carta() instanceof CartaDeslocacao && retirada.destino() != null) {
+            Optional<String> imagemDestino = switch (retirada.destino()) {
+                case "Cacilhas" -> Optional.of("localidades/cacilhas.png");
+                case "Coina" -> Optional.of("localidades/coina.png");
+                case "Alto da Guerra" -> Optional.of("localidades/alto-da-guerra.png");
+                default -> Optional.empty();
+            };
+            if (imagemDestino.isPresent()) return carregar(imagemDestino.get());
+        }
+
+        if (retirada.carta() instanceof CartaMonetaria monetaria) {
+            String descricao = monetaria.descricao().toLowerCase(Locale.ROOT);
+            if (descricao.contains("festa da cidade")) return carregar("cartas/sorte.png");
+            if (descricao.contains("barco")) return carregar("cartas/barco.png");
+            if (monetaria.valor() > 0) return carregar("cartas/cofre.png");
+        }
+
+        return imagemDoBaralho(retirada.nomeBaralho());
     }
 
     static Optional<Image> imagemNoTabuleiro(CasaTabuleiro casa) {

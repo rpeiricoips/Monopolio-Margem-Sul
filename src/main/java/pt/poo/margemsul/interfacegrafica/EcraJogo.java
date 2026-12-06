@@ -35,9 +35,11 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.scene.text.TextAlignment;
 import javafx.util.StringConverter;
 import pt.poo.margemsul.controlo.ControladorJogo;
 import pt.poo.margemsul.modelo.CasaTabuleiro;
+import pt.poo.margemsul.modelo.CartaDeslocacao;
 import pt.poo.margemsul.modelo.CartaRetirada;
 import pt.poo.margemsul.modelo.SessaoJogo;
 import pt.poo.margemsul.modelo.EstadoPartida;
@@ -722,25 +724,55 @@ public final class EcraJogo extends BorderPane {
 
     private void mostrarCartaRetirada(CartaRetirada retirarCarta) {
         cartaRetiradaAtiva = retirarCarta;
-        Label monogram = new Label("MS");
-        monogram.getStyleClass().add("monograma-carta");
-        Label baralho = new Label(retirarCarta.nomeBaralho().toUpperCase(Locale.ROOT));
+        boolean baralhoComunidade = retirarCarta.nomeBaralho().toLowerCase(Locale.ROOT).contains("comunidade");
+        Label baralho = new Label(baralhoComunidade ? "COFRE" : "SORTE");
         baralho.getStyleClass().add("nome-baralho-carta");
+        Label subtituloBaralho = new Label(baralhoComunidade ? "CARTAS DA COMUNIDADE" : "CARTAS DA MARGEM");
+        subtituloBaralho.getStyleClass().add("subtitulo-baralho-carta");
+        VBox titulo = new VBox(3, baralho, subtituloBaralho);
+        titulo.setAlignment(Pos.CENTER);
+        StackPane cabecalhoCarta = new StackPane(titulo);
+        cabecalhoCarta.getStyleClass().add("cabecalho-carta-retirada");
+
         Label jogador = new Label("RETIRADA POR " + retirarCarta.nomeJogador().toUpperCase(Locale.ROOT));
         jogador.getStyleClass().add("nome-jogador-carta");
-        VBox titulo = new VBox(4, baralho, jogador);
-        titulo.setAlignment(Pos.CENTER_LEFT);
-        HBox cabecalhoCarta = new HBox(13, monogram, titulo);
-        cabecalhoCarta.setAlignment(Pos.CENTER_LEFT);
+        jogador.setMaxWidth(Double.MAX_VALUE);
+        jogador.setAlignment(Pos.CENTER);
 
-        StackPane ilustracao = ImagensProjeto.imagemDoBaralho(retirarCarta.nomeBaralho())
-                .map(this::criarIlustracaoCarta)
+        StackPane ilustracao = ImagensProjeto.imagemDaCarta(retirarCarta)
+                .map(imagem -> criarIlustracaoCarta(imagem,
+                        retirarCarta.carta() instanceof pt.poo.margemsul.modelo.CartaDeslocacao
+                                && retirarCarta.destino() != null))
                 .orElseGet(StackPane::new);
 
-        Label descricao = new Label("“" + retirarCarta.carta().descricao() + "”");
+        String descricaoCompleta = retirarCarta.carta().descricao().trim();
+        int separador = descricaoCompleta.indexOf(':');
+        String tituloCarta;
+        String efeitoCarta;
+        if (separador >= 0) {
+            tituloCarta = descricaoCompleta.substring(0, separador).trim();
+            efeitoCarta = descricaoCompleta.substring(separador + 1).trim();
+        } else if (retirarCarta.carta() instanceof CartaDeslocacao && retirarCarta.destino() != null) {
+            tituloCarta = retirarCarta.destino();
+            efeitoCarta = descricaoCompleta;
+        } else {
+            tituloCarta = descricaoCompleta.toLowerCase(Locale.ROOT).contains("paga")
+                    ? "Encargo" : "Prémio";
+            efeitoCarta = descricaoCompleta;
+        }
+        Label tituloEfeito = new Label(tituloCarta);
+        tituloEfeito.getStyleClass().add("titulo-efeito-carta");
+        tituloEfeito.setWrapText(true);
+        tituloEfeito.setMaxWidth(360);
+        tituloEfeito.setTextAlignment(TextAlignment.CENTER);
+        tituloEfeito.setAlignment(Pos.CENTER);
+
+        Label descricao = new Label(efeitoCarta);
         descricao.getStyleClass().add("descricao-carta-retirada");
         descricao.setWrapText(true);
         descricao.setMaxWidth(360);
+        descricao.setTextAlignment(TextAlignment.CENTER);
+        descricao.setAlignment(Pos.CENTER);
 
         Label tituloResultado = new Label("EFEITO APLICADO");
         tituloResultado.getStyleClass().add("titulo-resultado-carta");
@@ -768,10 +800,12 @@ public final class EcraJogo extends BorderPane {
         botaoContinuar.setMaxWidth(Double.MAX_VALUE);
         botaoContinuar.setOnAction(event -> ocultarCartaRetirada());
 
-        VBox carta = new VBox(14, cabecalhoCarta, ilustracao, descricao, resultado, botaoContinuar);
+        VBox carta = new VBox(9, cabecalhoCarta, jogador, ilustracao, tituloEfeito,
+                descricao, resultado, botaoContinuar);
         carta.getStyleClass().add("carta-retirada");
-        carta.setAlignment(Pos.CENTER_LEFT);
-        carta.setMaxWidth(430);
+        carta.getStyleClass().add(baralhoComunidade ? "baralho-cofre" : "baralho-sorte");
+        carta.setAlignment(Pos.CENTER);
+        carta.setMaxWidth(400);
         carta.setOnMouseClicked(event -> event.consume());
         sobreposicaoCarta.getChildren().setAll(carta);
         sobreposicaoCarta.setOpacity(0);
@@ -781,7 +815,7 @@ public final class EcraJogo extends BorderPane {
         carta.setScaleX(0.78);
         carta.setScaleY(0.78);
         carta.setTranslateY(28);
-        carta.setRotate(3.5);
+        carta.setRotate(0);
 
         FadeTransition animacaoFundo = new FadeTransition(Duration.millis(220), sobreposicaoCarta);
         animacaoFundo.setFromValue(0);
@@ -798,23 +832,41 @@ public final class EcraJogo extends BorderPane {
         lift.setFromY(28);
         lift.setToY(0);
         RotateTransition straighten = new RotateTransition(Duration.millis(480), carta);
-        straighten.setFromAngle(3.5);
+        straighten.setFromAngle(0);
         straighten.setToAngle(0);
         new ParallelTransition(animacaoFundo, animacaoCarta, scale, lift, straighten).play();
     }
 
-    private StackPane criarIlustracaoCarta(Image imagem) {
+    private StackPane criarIlustracaoCarta(Image imagem, boolean fotografia) {
+        double largura = 340;
+        double altura = 190;
         ImageView vista = new ImageView(imagem);
-        vista.setFitWidth(350);
-        vista.setFitHeight(180);
-        vista.setPreserveRatio(true);
+        vista.setFitWidth(largura);
+        vista.setFitHeight(altura);
+        vista.setPreserveRatio(!fotografia);
+        if (fotografia && imagem.getWidth() > 0 && imagem.getHeight() > 0) {
+            double proporcao = largura / altura;
+            double larguraRecorte = imagem.getWidth();
+            double alturaRecorte = imagem.getHeight();
+            if (larguraRecorte / alturaRecorte > proporcao) {
+                larguraRecorte = alturaRecorte * proporcao;
+            } else {
+                alturaRecorte = larguraRecorte / proporcao;
+            }
+            vista.setViewport(new javafx.geometry.Rectangle2D(
+                    (imagem.getWidth() - larguraRecorte) / 2,
+                    (imagem.getHeight() - alturaRecorte) / 2,
+                    larguraRecorte, alturaRecorte));
+        }
         vista.setSmooth(true);
         vista.getStyleClass().add("imagem-carta-retirada");
         StackPane moldura = new StackPane(vista);
         moldura.getStyleClass().add("moldura-imagem-carta");
         moldura.setAlignment(Pos.CENTER);
-        moldura.setMinHeight(180);
-        moldura.setPrefHeight(180);
+        moldura.setMinHeight(altura);
+        moldura.setPrefHeight(altura);
+        moldura.setMaxHeight(altura);
+        moldura.setPrefWidth(largura);
         moldura.setMaxWidth(Double.MAX_VALUE);
         return moldura;
     }
