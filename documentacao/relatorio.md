@@ -48,27 +48,27 @@ A pontuação de um jogador é o património atual: dinheiro disponível, preço
 
 | Entidade | Responsabilidade |
 |---|---|
-| `SessaoJogo` | Guarda a ronda, o turno, dificuldade, estado da partida, ações disponíveis e histórico; valida lançamentos, compras, melhorias e fim de turno. |
-| `Tabuleiro` | Cria e disponibiliza as 40 casas e os baralhos da partida. |
-| `CasaTabuleiro` | Define o contrato comum para resolução de uma casa. |
-| `CasaPropriedade` | Guarda grupo, preço, renda, melhorias e proprietário; resolve compras e rendas. |
-| `CasaAcao` | Base para casas de ação não compráveis, como cartas, taxas, Início e prisão. |
-| `Jogador` | Encapsula nome, dinheiro, posição, propriedades e estado de falência. Calcula o património. |
-| `CartaJogo` | Define a operação polimórfica de aplicação de uma carta. |
-| `BaralhoCartas` | Baralha e faz circular as cartas. |
-| `LancadorDados` e `LancamentoDados` | Geram e representam os resultados dos dois dados. |
-| `NivelDificuldade` e `GrupoPropriedade` | Enumeram as regras económicas e a classificação regional das propriedades. |
-| `ControladorJogo` | Liga os eventos da interface ao modelo e atualiza o recorde. |
-| `ArmazenamentoRecorde` | Lê e guarda o recorde local num ficheiro de propriedades do Java. |
-| `EcraInicial`, `EcraJogo`, `EcraTabuleiro` | Implementam o menu, os controlos da partida e a representação do tabuleiro em JavaFX. |
+| `GameSession` | Guarda a ronda, o turno, dificuldade, estado da partida, ações disponíveis e histórico; valida lançamentos, compras, melhorias e fim de turno. |
+| `Board` | Cria e disponibiliza as 40 casas e os baralhos da partida. |
+| `BoardSpace` | Define o contrato comum para resolução de uma casa. |
+| `PropertySpace` | Guarda grupo, preço, renda, melhorias e proprietário; resolve compras e rendas. |
+| `ActionSpace` | Base para casas de ação não compráveis, como cartas, taxas, Início e prisão. |
+| `Player` | Encapsula nome, dinheiro, posição, propriedades e estado de falência. Calcula o património. |
+| `GameCard` | Define a operação polimórfica de aplicação de uma carta. |
+| `CardDeck` | Baralha e faz circular as cartas. |
+| `DiceRoller` e `DiceRoll` | Geram e representam os resultados dos dois dados. |
+| `DifficultyLevel` e `PropertyGroup` | Enumeram as regras económicas e a classificação regional das propriedades. |
+| `GameController` | Liga os eventos da interface ao modelo e atualiza o recorde. |
+| `HighScoreStorage` | Lê e guarda o recorde local num ficheiro de propriedades do Java. |
+| `StartScreen`, `GameScreen`, `BoardView` | Implementam o menu, os controlos da partida e a representação do tabuleiro em JavaFX. |
 
-`SessaoJogo` compõe um tabuleiro, um lançador de dados e dois a quatro jogadores. O tabuleiro compõe 40 casas. `CasaPropriedade` mantém uma referência opcional ao proprietário e cada jogador mantém a lista das suas propriedades. Esta relação é atualizada conjuntamente nas compras e transferências por falência.
+`GameSession` compõe um tabuleiro, um lançador de dados e dois a quatro jogadores. O tabuleiro compõe 40 casas. `PropertySpace` mantém uma referência opcional ao proprietário e cada jogador mantém a lista das suas propriedades. Esta relação é atualizada conjuntamente nas compras e transferências por falência.
 
 ### 2.1 Herança e polimorfismo
 
-`CasaTabuleiro` é a classe abstrata base. `CasaPropriedade` e `CasaAcao` especializam a resolução de casas; `CasaAcao` tem subclasses para cartas, taxas, Início, estacionamento e prisão. O tabuleiro chama `resolver` sobre a casa de destino sem precisar de conhecer o seu subtipo.
+`BoardSpace` é a classe abstrata base. `PropertySpace` e `ActionSpace` especializam a resolução de casas; `ActionSpace` tem subclasses para cartas, taxas, Início, estacionamento e prisão. O tabuleiro chama `resolver` sobre a casa de destino sem precisar de conhecer o seu subtipo.
 
-`CartaJogo` é uma segunda hierarquia. `CartaMonetaria`, `CartaDeslocacao` e `CartaEncargoPropriedade` implementam `aplicar` com efeitos diferentes. O baralho e a sessão tratam as cartas pelo tipo base, o que permite acrescentar efeitos sem alterar o código que faz a retirada da carta.
+`GameCard` é uma segunda hierarquia. `MoneyCard`, `MovementCard` e `PropertyChargeCard` implementam `aplicar` com efeitos diferentes. O baralho e a sessão tratam as cartas pelo tipo base, o que permite acrescentar efeitos sem alterar o código que faz a retirada da carta.
 
 ## 3. Diagrama de classes UML
 
@@ -86,20 +86,20 @@ O esboço seguinte representa a disposição da janela principal. Na aplicação
 
 O código está separado em três camadas: `modelo` contém as regras sem dependência de JavaFX; `controlo` coordena as ações e a persistência; `interfacegrafica` apresenta o estado e encaminha os eventos para o controlador. A interface não altera diretamente os campos do modelo.
 
-O encapsulamento é aplicado com campos privados, métodos de acesso e listas não modificáveis. A herança é usada nas casas e cartas; o polimorfismo resolve uma casa ou uma carta através dos métodos abstratos `resolver` e `aplicar`. O `SessaoJogo` valida as ações e lança exceções explícitas quando o turno não permite uma operação. A interface captura essas exceções e apresenta uma mensagem ao utilizador. A leitura e escrita do recorde tratam erros de ficheiro sem terminar a aplicação.
+O encapsulamento é aplicado com campos privados, métodos de acesso e listas não modificáveis. A herança é usada nas casas e cartas; o polimorfismo resolve uma casa ou uma carta através dos métodos abstratos `resolver` e `aplicar`. O `GameSession` valida as ações e lança exceções explícitas quando o turno não permite uma operação. A interface captura essas exceções e apresenta uma mensagem ao utilizador. A leitura e escrita do recorde tratam erros de ficheiro sem terminar a aplicação.
 
 ## 6. Correspondência aos requisitos do enunciado
 
 | Requisito | Implementação |
 |---|---|
-| Aplicação desktop em Java e JavaFX | `AplicacaoPrincipal`, `EcraInicial`, `EcraJogo` e `EcraTabuleiro` |
-| Jogo não baseado na memória; cartas e dados relevantes | Tabuleiro de percurso, dois dados e dois baralhos com efeitos económicos e de movimento |
-| Modelo orientado a objetos e hierarquia com herança | `CasaTabuleiro`/`CasaAcao` e `CartaJogo` com subclasses |
-| Polimorfismo | `CasaTabuleiro.resolver` e `CartaJogo.aplicar` |
+| Aplicação desktop em Java e JavaFX | `MainApplication`, `StartScreen`, `GameScreen` e `BoardView` |
+| Jogo não baseado na memória; cartas e dados relevantes | Board de percurso, dois dados e dois baralhos com efeitos económicos e de movimento |
+| Modelo orientado a objetos e hierarquia com herança | `BoardSpace`/`ActionSpace` e `GameCard` com subclasses |
+| Polimorfismo | `BoardSpace.resolver` e `GameCard.aplicar` |
 | Separação entre modelo, interface e controlo | Pacotes `modelo`, `interfacegrafica` e `controlo` |
-| Dois níveis de dificuldade | `NivelDificuldade.PASSEIO` e `NivelDificuldade.DESAFIO` |
-| Iniciar nova partida e validar ações | Menu inicial e validações em `SessaoJogo` e `EcraInicial` |
-| Pontuação atual e máxima persistente | Património em `Jogador.patrimonioLiquido`; recorde em `ArmazenamentoRecorde` |
+| Dois níveis de dificuldade | `DifficultyLevel.PASSEIO` e `DifficultyLevel.DESAFIO` |
+| Iniciar nova partida e validar ações | Menu inicial e validações em `GameSession` e `StartScreen` |
+| Pontuação atual e máxima persistente | Património em `Player.patrimonioLiquido`; recorde em `HighScoreStorage` |
 | Condições de vitória e derrota | Vitória do último jogador ativo; falência por dívida não paga |
 | Tratamento de exceções e organização modular | Exceções de domínio, captura na interface e pacotes separados |
 | JavaDoc | Comentários JavaDoc nas classes e operações públicas |
