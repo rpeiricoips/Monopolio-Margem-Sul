@@ -54,6 +54,11 @@ public final class CasaPropriedade extends CasaTabuleiro {
         nivel = 0;
     }
 
+    /** Calcula o valor recebido ao vender a propriedade ao banco durante uma dívida. */
+    public int valorLiquidacao() {
+        return (precoCompra + nivel * custoMelhoria) / 2;
+    }
+
     /** Calcula a renda; os transportes seguem a tabela por quantidade de cartas detidas. */
     public int renda(NivelDificuldade dificuldade, boolean grupoCompleto) {
         if (grupo == GrupoPropriedade.TRANSPORTES) {
@@ -84,8 +89,7 @@ public final class CasaPropriedade extends CasaTabuleiro {
             jogo.definirPropriedadePendente(this);
             jogo.definirMensagemEstado(jogador.nome() + " encontrou " + nome() + ", disponível por " + precoCompra + " €.");
         } else if (proprietario != jogador && !proprietario.estaFalido()) {
-            int renda = renda(jogo.dificuldade(), jogo.possuiGrupoCompleto(proprietario, grupo));
-            jogo.cobrar(jogador, renda, proprietario, "renda de " + nome());
+            jogo.registarRendaPendente(this, jogador);
         } else {
             jogo.definirMensagemEstado(jogador.nome() + " chegou à sua propriedade " + nome() + ".");
         }
