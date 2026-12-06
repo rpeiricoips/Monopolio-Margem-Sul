@@ -15,11 +15,13 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.DialogPane;
 import javafx.scene.control.Label;
+import javafx.scene.control.ScrollPane;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.GridPane;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
+import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.shape.Rectangle;
@@ -62,7 +64,14 @@ final class JanelaInformacaoCasa {
         painel.getStyleClass().add("janela-informacao-casa");
         painel.getStylesheets().add(
                 JanelaInformacaoCasa.class.getResource("/estilos/tema.css").toExternalForm());
-        painel.setContent(construirConteudo(casa, sessao, incluirAcoes));
+        ScrollPane rolagem = new ScrollPane(construirConteudo(casa, sessao, incluirAcoes));
+        rolagem.setFitToWidth(true);
+        rolagem.setHbarPolicy(ScrollPane.ScrollBarPolicy.NEVER);
+        rolagem.setVbarPolicy(ScrollPane.ScrollBarPolicy.AS_NEEDED);
+        rolagem.setPrefViewportHeight(430);
+        rolagem.setMaxHeight(430);
+        rolagem.getStyleClass().add("rolagem-informacao-casa");
+        painel.setContent(rolagem);
         painel.setPrefWidth(620);
         painel.setMaxWidth(660);
         ButtonType comprar = new ButtonType("Comprar · "
@@ -109,6 +118,19 @@ final class JanelaInformacaoCasa {
         VBox content = new VBox(10);
         content.getStyleClass().add("conteudo-informacao-casa");
         content.setPadding(new Insets(10, 10, 8, 10));
+        if (casa instanceof CasaPropriedade propriedadeDaCarta) {
+            content.getStyleClass().add("carta-casa-propriedade");
+            content.setStyle("-fx-background-color: #fffdf7; -fx-border-color: "
+                    + propriedadeDaCarta.grupo().cor()
+                    + "; -fx-border-width: 2px; -fx-border-radius: 14px; -fx-background-radius: 14px;");
+        } else if (casa instanceof CasaTaxa) {
+            content.getStyleClass().add("carta-casa-imposto");
+        } else if (casa instanceof CasaCarta carta) {
+            content.getStyleClass().add(carta.nome().contains("Comunidade")
+                    ? "carta-casa-cofre" : "carta-casa-sorte");
+        } else if (casa instanceof CasaVaiParaPrisao || casa instanceof CasaPrisao) {
+            content.getStyleClass().add("carta-casa-prisao");
+        }
 
         HBox contexto = new HBox(10);
         contexto.setAlignment(Pos.CENTER_LEFT);
@@ -127,6 +149,22 @@ final class JanelaInformacaoCasa {
             String foreground = propriedade.grupo() == GrupoPropriedade.TRANSPORTES ? "white" : "#183b3c";
             categoria.setStyle("-fx-background-color: " + propriedade.grupo().cor()
                     + "; -fx-text-fill: " + foreground + ";");
+            categoria.getStyleClass().add("cabecalho-grupo-propriedade");
+            categoria.setMaxWidth(Double.MAX_VALUE);
+            categoria.setAlignment(Pos.CENTER);
+        } else if (casa instanceof CasaCarta carta) {
+            boolean comunidade = carta.nome().contains("Comunidade");
+            categoria.setText(comunidade ? "COFRE" : "SORTE");
+            categoria.setStyle("-fx-background-color: " + (comunidade ? "#0877bd" : "#ed7909")
+                    + "; -fx-text-fill: white;");
+            categoria.getStyleClass().add("cabecalho-grupo-propriedade");
+            categoria.setMaxWidth(Double.MAX_VALUE);
+            categoria.setAlignment(Pos.CENTER);
+        } else if (casa instanceof CasaTaxa || casa instanceof CasaVaiParaPrisao || casa instanceof CasaPrisao) {
+            categoria.setStyle("-fx-background-color: #202020; -fx-text-fill: white;");
+            categoria.getStyleClass().add("cabecalho-grupo-propriedade");
+            categoria.setMaxWidth(Double.MAX_VALUE);
+            categoria.setAlignment(Pos.CENTER);
         }
 
         Label nome = new Label(casa.nome());
@@ -138,6 +176,13 @@ final class JanelaInformacaoCasa {
         content.getChildren().addAll(contexto, categoria, nome);
         ImagensProjeto.paraDetalhes(casa)
                 .ifPresent(imagem -> content.getChildren().add(criarImagem(imagem, casa)));
+        if (casa instanceof CasaTaxa) {
+            Label simboloTaxa = new Label("€");
+            simboloTaxa.getStyleClass().add("icone-taxa-casa");
+            StackPane molduraTaxa = new StackPane(simboloTaxa);
+            molduraTaxa.getStyleClass().add("moldura-taxa-casa");
+            content.getChildren().add(molduraTaxa);
+        }
         content.getChildren().add(descricao);
 
         GridPane details = new GridPane();
@@ -147,25 +192,14 @@ final class JanelaInformacaoCasa {
             boolean grupoCompleto = propriedade.proprietario() != null
                     && sessao.possuiGrupoCompleto(propriedade.proprietario(), propriedade.grupo());
             adicionarIndicador(details, 0, 0, "Preço de compra", formatarDinheiro(propriedade.precoCompra()));
-            boolean transporte = propriedade.grupo() == GrupoPropriedade.TRANSPORTES;
-            if (transporte) {
-                int quantidadeTransportes = propriedade.transportesDetidosPeloProprietario();
-                adicionarIndicador(details, 1, 0, "Transportes do dono",
-                        propriedade.proprietario() == null ? "—" : quantidadeTransportes + " / 4");
-                adicionarIndicador(details, 0, 1, propriedade.proprietario() == null
-                                ? "Renda com 1 transporte" : "Renda atual",
-                        formatarDinheiro(propriedade.renda(sessao.dificuldade(), grupoCompleto)));
-            } else {
-                adicionarIndicador(details, 1, 0, "Renda base", formatarDinheiro(propriedade.rendaBase()));
-                adicionarIndicador(details, 0, 1, "Renda nesta dificuldade",
-                        formatarDinheiro(propriedade.renda(sessao.dificuldade(), grupoCompleto)));
-            }
-            adicionarIndicador(details, 1, 1, "Proprietário",
+            adicionarIndicador(details, 1, 0, "Proprietário",
                     propriedade.proprietario() == null ? "Banco" : propriedade.proprietario().nome());
             if (propriedade.grupo() != GrupoPropriedade.TRANSPORTES) {
-                adicionarIndicador(details, 0, 2, "Melhorias", propriedade.nivel() + " / 3 níveis");
-                adicionarIndicador(details, 1, 2, "Custo por melhoria", formatarDinheiro(propriedade.custoMelhoria()));
+                adicionarIndicador(details, 0, 1, "Melhorias", propriedade.nivel() + " / 3 níveis");
+                adicionarIndicador(details, 1, 1, "Custo por melhoria", formatarDinheiro(propriedade.custoMelhoria()));
             }
+            content.getChildren().add(content.getChildren().size() - 1,
+                    criarTabelaRendas(propriedade, sessao, grupoCompleto));
         } else if (casa instanceof CasaTaxa fee) {
             adicionarIndicador(details, 0, 0, "Taxa base", formatarDinheiro(fee.valor()));
             adicionarIndicador(details, 1, 0, "Taxa nesta dificuldade", formatarDinheiro(sessao.dificuldade().ajustarEncargo(fee.valor())));
@@ -192,13 +226,16 @@ final class JanelaInformacaoCasa {
         vista.getStyleClass().add("imagem-informacao-casa");
         vista.setAccessibleText("Imagem de " + casa.nome());
         vista.setSmooth(true);
-        boolean carta = casa instanceof CasaCarta;
-        double largura = carta ? 330 : 550;
-        double altura = carta ? 155 : 132;
+        boolean cartaBaralho = casa instanceof CasaCarta;
+        boolean transporte = casa instanceof CasaPropriedade propriedade
+                && propriedade.grupo() == GrupoPropriedade.TRANSPORTES;
+        boolean fotografia = casa instanceof CasaPropriedade && !transporte;
+        double largura = cartaBaralho ? 360 : 480;
+        double altura = cartaBaralho ? 200 : 230;
         vista.setFitWidth(largura);
         vista.setFitHeight(altura);
-        vista.setPreserveRatio(carta);
-        if (!carta && imagem.getWidth() > 0 && imagem.getHeight() > 0) {
+        vista.setPreserveRatio(!fotografia);
+        if (fotografia && imagem.getWidth() > 0 && imagem.getHeight() > 0) {
             double proporcao = largura / altura;
             double larguraRecorte = imagem.getWidth();
             double alturaRecorte = imagem.getHeight();
@@ -213,16 +250,73 @@ final class JanelaInformacaoCasa {
         StackPane moldura = new StackPane(vista);
         moldura.getStyleClass().add("moldura-informacao-casa");
         moldura.setAlignment(Pos.CENTER);
-        moldura.setPrefWidth(570);
-        moldura.setPrefHeight(carta ? 165 : 142);
-        moldura.setMaxWidth(570);
-        if (!carta) {
+        moldura.setPrefWidth(cartaBaralho ? 390 : 500);
+        moldura.setPrefHeight(cartaBaralho ? 215 : 245);
+        moldura.setMaxWidth(cartaBaralho ? 390 : 500);
+        if (fotografia) {
             Rectangle recorteRedondo = new Rectangle(largura, altura);
             recorteRedondo.setArcWidth(18);
             recorteRedondo.setArcHeight(18);
             vista.setClip(recorteRedondo);
         }
         return moldura;
+    }
+
+    private static VBox criarTabelaRendas(CasaPropriedade propriedade, SessaoJogo sessao,
+                                          boolean grupoCompleto) {
+        VBox tabela = new VBox(1);
+        tabela.getStyleClass().add("tabela-rendas-casa");
+        boolean transporte = propriedade.grupo() == GrupoPropriedade.TRANSPORTES;
+        Label titulo = new Label(transporte
+                ? "RENDA POR TRANSPORTES DO PROPRIETÁRIO"
+                : "RENDA POR NÍVEL DE MELHORIA");
+        titulo.getStyleClass().add("titulo-tabela-rendas-casa");
+        tabela.getChildren().add(titulo);
+
+        if (transporte) {
+            int transportesAtuais = propriedade.proprietario() == null ? 1
+                    : Math.max(1, propriedade.transportesDetidosPeloProprietario());
+            int[] valores = {25, 50, 100, 200};
+            for (int i = 0; i < valores.length; i++) {
+                HBox linha = criarLinhaRenda("" + (i + 1) + (i == 0 ? " transporte" : " transportes"),
+                        formatarDinheiro(valores[i]), transportesAtuais == i + 1);
+                tabela.getChildren().add(linha);
+            }
+            Label nota = new Label("A renda depende do número de transportes que o dono possui.");
+            nota.getStyleClass().add("nota-tabela-rendas-casa");
+            nota.setWrapText(true);
+            tabela.getChildren().add(nota);
+            return tabela;
+        }
+
+        double fatorGrupo = grupoCompleto ? 2.0 : 1.0;
+        for (int nivel = 0; nivel <= 3; nivel++) {
+            double fatorMelhoria = 1.0 + (0.65 * nivel);
+            int renda = (int) Math.round(propriedade.rendaBase() * fatorGrupo
+                    * fatorMelhoria * sessao.dificuldade().multiplicadorRenda());
+            String nomeNivel = nivel == 0 ? "Sem melhoria"
+                    : nivel + (nivel == 1 ? " melhoria" : " melhorias");
+            tabela.getChildren().add(criarLinhaRenda(nomeNivel, formatarDinheiro(renda),
+                    propriedade.nivel() == nivel));
+        }
+        Label nota = new Label("Rendas calculadas para " + sessao.dificuldade().nomeApresentacao()
+                + (grupoCompleto ? " · grupo completo" : " · grupo incompleto") + ".");
+        nota.getStyleClass().add("nota-tabela-rendas-casa");
+        tabela.getChildren().add(nota);
+        return tabela;
+    }
+
+    private static HBox criarLinhaRenda(String nome, String valor, boolean atual) {
+        HBox linha = new HBox(8);
+        linha.getStyleClass().add("linha-renda-casa");
+        if (atual) linha.getStyleClass().add("nivel-atual");
+        Label etiqueta = new Label(nome);
+        etiqueta.getStyleClass().add("etiqueta-renda-casa");
+        HBox.setHgrow(etiqueta, Priority.ALWAYS);
+        Label montante = new Label(valor);
+        montante.getStyleClass().add("valor-renda-casa");
+        linha.getChildren().addAll(etiqueta, new Region(), montante);
+        return linha;
     }
 
     private static void adicionarIndicador(GridPane grid, int column, int row, String titulo, String valor) {

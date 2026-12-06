@@ -10,6 +10,9 @@ public final class CartaMonetaria extends CartaJogo {
         this.valor = valor;
     }
 
+    /** @return valor base da carta, positivo para prémio e negativo para encargo */
+    public int valor() { return valor; }
+
     @Override
     public void aplicar(SessaoJogo jogo, Jogador jogador) {
         if (valor >= 0) {
