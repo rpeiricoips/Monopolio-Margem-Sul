@@ -73,6 +73,9 @@ public final class SessaoJogo {
     /** @return estado da partida */
     public EstadoPartida estado() { return estado; }
 
+    /** @return mensagem da ação mais recente */
+    public String mensagemEstado() { return mensagemEstado; }
+
     /** @return propriedade pendente de compra, se existir */
     public CasaPropriedade propriedadePendente() { return propriedadePendente; }
 
@@ -196,6 +199,72 @@ public final class SessaoJogo {
         propriedade.adicionarMelhoria();
         definirMensagemEstado(jogadorAtual().nome() + " melhorou " + propriedade.nome() + " para o nível "
                 + propriedade.nivel() + ".");
+    }
+
+    /** Executa de forma atómica uma troca de dinheiro e propriedades entre o jogador do turno e outro participante. */
+    public void concluirTrade(Jogador outroJogador, List<CasaPropriedade> propriedadesOferecidas,
+                              int dinheiroOferecido, List<CasaPropriedade> propriedadesRecebidas,
+                              int dinheiroRecebido) {
+        validarTrade(outroJogador, propriedadesOferecidas, dinheiroOferecido, propriedadesRecebidas, dinheiroRecebido);
+        Jogador jogadorAtual = jogadorAtual();
+
+        jogadorAtual.debitar(dinheiroOferecido);
+        outroJogador.debitar(dinheiroRecebido);
+        jogadorAtual.creditar(dinheiroRecebido);
+        outroJogador.creditar(dinheiroOferecido);
+        transferirPropriedades(propriedadesOferecidas, jogadorAtual, outroJogador);
+        transferirPropriedades(propriedadesRecebidas, outroJogador, jogadorAtual);
+        definirMensagemEstado("Trade concluído entre " + jogadorAtual.nome() + " e " + outroJogador.nome() + ".");
+    }
+
+    /** Valida uma proposta antes de a mostrar ao outro jogador, sem alterar a partida. */
+    public void validarTrade(Jogador outroJogador, List<CasaPropriedade> propriedadesOferecidas,
+                             int dinheiroOferecido, List<CasaPropriedade> propriedadesRecebidas,
+                             int dinheiroRecebido) {
+        garantirPartidaAtiva();
+        Jogador jogadorAtual = jogadorAtual();
+        if (outroJogador == null || outroJogador == jogadorAtual || !jogadores.contains(outroJogador)) {
+            throw new IllegalArgumentException("Escolhe outro jogador desta partida.");
+        }
+        if (jogadorAtual.estaFalido() || outroJogador.estaFalido()) {
+            throw new IllegalStateException("Jogadores falidos não podem fazer trades.");
+        }
+        if (propriedadesOferecidas == null || propriedadesRecebidas == null
+                || dinheiroOferecido < 0 || dinheiroRecebido < 0) {
+            throw new IllegalArgumentException("Os valores do trade têm de ser válidos.");
+        }
+        if (dinheiroOferecido == 0 && dinheiroRecebido == 0
+                && propriedadesOferecidas.isEmpty() && propriedadesRecebidas.isEmpty()) {
+            throw new IllegalArgumentException("Inclui dinheiro ou pelo menos uma propriedade no trade.");
+        }
+        if (dinheiroOferecido > jogadorAtual.saldo() || dinheiroRecebido > outroJogador.saldo()) {
+            throw new IllegalStateException("Um dos jogadores não tem saldo suficiente para cumprir o trade.");
+        }
+        validarPropriedadesDoTrade(propriedadesOferecidas, jogadorAtual);
+        validarPropriedadesDoTrade(propriedadesRecebidas, outroJogador);
+        long novoSaldoAtual = (long) jogadorAtual.saldo() - dinheiroOferecido + dinheiroRecebido;
+        long novoSaldoOutro = (long) outroJogador.saldo() - dinheiroRecebido + dinheiroOferecido;
+        if (novoSaldoAtual > Integer.MAX_VALUE || novoSaldoOutro > Integer.MAX_VALUE) {
+            throw new IllegalArgumentException("O saldo final ultrapassaria o limite permitido.");
+        }
+    }
+
+    private static void validarPropriedadesDoTrade(List<CasaPropriedade> propriedades, Jogador proprietarioEsperado) {
+        if (propriedades.stream().anyMatch(propriedade -> propriedade == null
+                || propriedade.proprietario() != proprietarioEsperado || propriedade.nivel() > 0)) {
+            throw new IllegalStateException("Só podes trocar propriedades tuas sem melhorias.");
+        }
+        if (propriedades.stream().distinct().count() != propriedades.size()) {
+            throw new IllegalArgumentException("A mesma propriedade não pode aparecer duas vezes no trade.");
+        }
+    }
+
+    private static void transferirPropriedades(List<CasaPropriedade> propriedades, Jogador de, Jogador para) {
+        for (CasaPropriedade propriedade : propriedades) {
+            de.removerPropriedade(propriedade);
+            propriedade.definirProprietario(para);
+            para.adicionarPropriedade(propriedade);
+        }
     }
 
     /** Termina o turno e passa ao próximo participante que não esteja eliminado. */
