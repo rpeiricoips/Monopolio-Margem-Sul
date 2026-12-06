@@ -26,6 +26,8 @@ public final class SessaoJogo {
     private int ronda = 1;
     private boolean jaLancouDados;
     private CasaPropriedade propriedadePendente;
+    private CasaPropriedade propriedadeRendaPendente;
+    private int valorRendaPendente;
     private CartaRetirada ultimaCartaRetirada;
     private EstadoPartida estado = EstadoPartida.EM_CURSO;
 
@@ -79,10 +81,96 @@ public final class SessaoJogo {
     /** @return propriedade pendente de compra, se existir */
     public CasaPropriedade propriedadePendente() { return propriedadePendente; }
 
+    /** @return propriedade que originou a renda que ainda falta pagar */
+    public CasaPropriedade propriedadeRendaPendente() { return propriedadeRendaPendente; }
+
+    /** @return valor da renda que ainda falta pagar */
+    public int valorRendaPendente() { return valorRendaPendente; }
+
+    /** @return se há uma renda por resolver no turno atual */
+    public boolean temRendaPendente() { return propriedadeRendaPendente != null; }
+
     /** @return dados da última carta retirada no lançamento atual, ou null */
     public CartaRetirada ultimaCartaRetirada() { return ultimaCartaRetirada; }
 
     void definirPropriedadePendente(CasaPropriedade propriedade) { propriedadePendente = propriedade; }
+
+    /** Regista a renda de uma propriedade alheia para a interface a apresentar antes da cobrança. */
+    void registarRendaPendente(CasaPropriedade propriedade, Jogador devedor) {
+        Jogador credor = propriedade.proprietario();
+        propriedadeRendaPendente = propriedade;
+        valorRendaPendente = propriedade.renda(dificuldade, possuiGrupoCompleto(credor, propriedade.grupo()));
+        definirMensagemEstado(devedor.nome() + " tem de pagar " + valorRendaPendente + " € a " + credor.nome()
+                + " pela renda de " + propriedade.nome() + ".");
+    }
+
+    /** Paga a renda pendente depois da confirmação do jogador. */
+    public void pagarRendaPendente() {
+        garantirPartidaAtiva();
+        if (propriedadeRendaPendente == null) throw new IllegalStateException("Não há renda pendente para pagar.");
+        Jogador devedor = jogadorAtual();
+        if (devedor.saldo() < valorRendaPendente) {
+            throw new IllegalStateException("Vende uma propriedade antes de pagar esta renda.");
+        }
+        Jogador credor = propriedadeRendaPendente.proprietario();
+        cobrar(devedor, valorRendaPendente, credor, "renda de " + propriedadeRendaPendente.nome());
+        limparRendaPendente();
+    }
+
+    /** Vende uma propriedade do jogador atual ao banco para obter dinheiro antes de pagar a renda. */
+    public int venderPropriedadeParaBanco(CasaPropriedade propriedade) {
+        garantirPartidaAtiva();
+        if (propriedadeRendaPendente == null) throw new IllegalStateException("Não há renda pendente.");
+        Jogador jogador = jogadorAtual();
+        if (propriedade == null || propriedade.proprietario() != jogador
+                || !jogador.propriedades().contains(propriedade)) {
+            throw new IllegalArgumentException("Escolhe uma propriedade tua para vender.");
+        }
+        int valor = propriedade.valorLiquidacao();
+        jogador.removerPropriedade(propriedade);
+        propriedade.devolverAoBanco();
+        jogador.creditar(valor);
+        definirMensagemEstado(jogador.nome() + " vendeu " + propriedade.nome() + " ao banco por " + valor + " €.");
+        return valor;
+    }
+
+    /** Entrega uma propriedade ao credor para liquidar a renda quando o saldo não chega. */
+    public void entregarPropriedadeComoRenda(CasaPropriedade propriedade) {
+        garantirPartidaAtiva();
+        if (propriedadeRendaPendente == null) throw new IllegalStateException("Não há renda pendente.");
+        Jogador devedor = jogadorAtual();
+        if (devedor.saldo() >= valorRendaPendente) {
+            throw new IllegalStateException("Só podes entregar uma propriedade quando não tens saldo suficiente para a renda.");
+        }
+        if (propriedade == null || propriedade.proprietario() != devedor
+                || !devedor.propriedades().contains(propriedade)) {
+            throw new IllegalArgumentException("Escolhe uma propriedade tua para entregar.");
+        }
+        Jogador credor = propriedadeRendaPendente.proprietario();
+        devedor.removerPropriedade(propriedade);
+        propriedade.definirProprietario(credor);
+        credor.adicionarPropriedade(propriedade);
+        definirMensagemEstado(devedor.nome() + " entregou " + propriedade.nome() + " a " + credor.nome()
+                + " para pagar a renda de " + propriedadeRendaPendente.nome() + ".");
+        limparRendaPendente();
+    }
+
+    /** Declara falência quando o jogador escolhe não vender mais propriedades para cobrir a renda. */
+    public void declararFalenciaPorRenda() {
+        garantirPartidaAtiva();
+        if (propriedadeRendaPendente == null) throw new IllegalStateException("Não há renda pendente.");
+        if (jogadorAtual().saldo() >= valorRendaPendente) {
+            throw new IllegalStateException("Tens dinheiro suficiente para pagar a renda.");
+        }
+        Jogador credor = propriedadeRendaPendente.proprietario();
+        cobrar(jogadorAtual(), valorRendaPendente, credor, "renda de " + propriedadeRendaPendente.nome());
+        limparRendaPendente();
+    }
+
+    private void limparRendaPendente() {
+        propriedadeRendaPendente = null;
+        valorRendaPendente = 0;
+    }
 
     /** @return se o jogador atual já lançou os dados neste turno */
     public boolean jaLancouDados() { return jaLancouDados; }
@@ -270,6 +358,7 @@ public final class SessaoJogo {
     /** Termina o turno e passa ao próximo participante que não esteja eliminado. */
     public void terminarTurno() {
         garantirAcaoDoTurno();
+        if (temRendaPendente()) throw new IllegalStateException("Resolve a renda pendente antes de terminar o turno.");
         propriedadePendente = null;
         jaLancouDados = false;
         int indiceAnterior = indiceJogadorAtual;
@@ -354,6 +443,7 @@ public final class SessaoJogo {
 
     private void resolverCasaAtual(Jogador jogador) {
         propriedadePendente = null;
+        limparRendaPendente();
         tabuleiro.casaNaPosicao(jogador.posicao()).resolver(this, jogador);
     }
 

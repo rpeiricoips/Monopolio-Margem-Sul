@@ -21,6 +21,7 @@ import javafx.scene.control.ButtonType;
 import javafx.scene.control.ButtonBar;
 import javafx.scene.control.CheckBox;
 import javafx.scene.control.ComboBox;
+import javafx.scene.control.ChoiceDialog;
 import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
@@ -63,6 +64,7 @@ public final class EcraJogo extends BorderPane {
     private final Button botaoLancamento = new Button("Lançar os dados");
     private final Button botaoPagarFianca = new Button("Pagar fiança · 50 €");
     private final Button botaoCompra = new Button("Comprar propriedade");
+    private final Button botaoResolverRenda = new Button("Resolver pagamento pendente");
     private final Button botaoMelhoria = new Button("Construir melhoria");
     private final Button botaoTrade = new Button("Fazer trade");
     private final Button botaoTerminarTurno = new Button("Terminar turno");
@@ -194,6 +196,10 @@ public final class EcraJogo extends BorderPane {
         botaoPagarFianca.setManaged(false);
         botaoCompra.getStyleClass().add("botao-secundario");
         botaoCompra.setMaxWidth(Double.MAX_VALUE);
+        botaoResolverRenda.getStyleClass().add("botao-principal");
+        botaoResolverRenda.setMaxWidth(Double.MAX_VALUE);
+        botaoResolverRenda.setVisible(false);
+        botaoResolverRenda.setManaged(false);
         botaoMelhoria.getStyleClass().add("botao-secundario");
         botaoMelhoria.setMaxWidth(Double.MAX_VALUE);
         botaoTrade.getStyleClass().add("botao-secundario");
@@ -201,7 +207,7 @@ public final class EcraJogo extends BorderPane {
         botaoTerminarTurno.getStyleClass().add("botao-terminar");
         botaoTerminarTurno.setMaxWidth(Double.MAX_VALUE);
         cartaoDados.getChildren().addAll(tituloDados, vistaDados, botaoLancamento, botaoPagarFianca,
-                botaoCompra, botaoMelhoria, botaoTrade, botaoTerminarTurno);
+                botaoCompra, botaoResolverRenda, botaoMelhoria, botaoTrade, botaoTerminarTurno);
 
         rotuloEstado.getStyleClass().add("texto-estado");
         rotuloEstado.setWrapText(true);
@@ -271,6 +277,7 @@ public final class EcraJogo extends BorderPane {
             }
         });
         botaoCompra.setOnAction(event -> perform(controlador::comprarPropriedade));
+        botaoResolverRenda.setOnAction(event -> mostrarDialogoPagamentoRenda());
         botaoMelhoria.setOnAction(event -> perform(controlador::melhorarPropriedade));
         botaoPagarFianca.setOnAction(event -> perform(controlador::pagarFianca));
         botaoTrade.setOnAction(event -> mostrarDialogoTrade());
@@ -311,10 +318,15 @@ public final class EcraJogo extends BorderPane {
         botaoPagarFianca.setManaged(mostrarFianca);
         botaoPagarFianca.setDisable(atual.saldo() < SessaoJogo.FIANCA_PRISAO);
         botaoCompra.setDisable(!sessao.podeComprarPropriedadePendente());
+        botaoResolverRenda.setVisible(sessao.temRendaPendente());
+        botaoResolverRenda.setManaged(sessao.temRendaPendente());
+        botaoResolverRenda.setDisable(!sessao.temRendaPendente());
         botaoMelhoria.setDisable(!sessao.podeConstruirPropriedadeAtual());
         botaoTrade.setDisable(sessao.estado() != EstadoPartida.EM_CURSO || atual.estaFalido()
+                || sessao.temRendaPendente()
                 || sessao.jogadores().stream().filter(jogador -> jogador != atual && !jogador.estaFalido()).findAny().isEmpty());
-        botaoTerminarTurno.setDisable(sessao.estado() != EstadoPartida.EM_CURSO || !sessao.jaLancouDados());
+        botaoTerminarTurno.setDisable(sessao.estado() != EstadoPartida.EM_CURSO || !sessao.jaLancouDados()
+                || sessao.temRendaPendente());
         areaJogadores.getChildren().clear();
         for (int indice = 0; indice < sessao.jogadores().size(); indice++) {
             Jogador jogador = sessao.jogadores().get(indice);
@@ -596,14 +608,116 @@ public final class EcraJogo extends BorderPane {
     }
 
     private void mostrarInformacaoCasa(CasaTabuleiro casa) {
+        if (controlador.sessao().temRendaPendente()) {
+            mostrarDialogoPagamentoRenda();
+            return;
+        }
         JanelaInformacaoCasa.show(getScene().getWindow(), casa, controlador.sessao());
     }
 
     private void mostrarInteracaoCasa(CasaTabuleiro casa) {
+        if (controlador.sessao().temRendaPendente()) {
+            mostrarDialogoPagamentoRenda();
+            return;
+        }
         JanelaInformacaoCasa.Acao acao = JanelaInformacaoCasa.mostrarInteracao(
                 getScene().getWindow(), casa, controlador.sessao());
         if (acao == JanelaInformacaoCasa.Acao.COMPRAR) perform(controlador::comprarPropriedade);
         else if (acao == JanelaInformacaoCasa.Acao.MELHORAR) perform(controlador::melhorarPropriedade);
+    }
+
+    private void mostrarDialogoPagamentoRenda() {
+        SessaoJogo sessao = controlador.sessao();
+        while (sessao.temRendaPendente() && sessao.estado() == EstadoPartida.EM_CURSO) {
+            CasaPropriedade propriedade = sessao.propriedadeRendaPendente();
+            Jogador devedor = sessao.jogadorAtual();
+            Jogador credor = propriedade.proprietario();
+            boolean conseguePagar = devedor.saldo() >= sessao.valorRendaPendente();
+
+            Dialog<ButtonType> dialogo = new Dialog<>();
+            dialogo.initOwner(getScene().getWindow());
+            dialogo.setTitle("Pagamento de renda");
+            dialogo.setHeaderText("Paraste numa propriedade de outro jogador");
+            dialogo.getDialogPane().getStylesheets().add(
+                    JanelaInformacaoCasa.class.getResource("/estilos/tema.css").toExternalForm());
+            dialogo.getDialogPane().getStyleClass().add("janela-informacao-casa");
+            String texto = devedor.nome() + " vai pagar " + formatarDinheiro(sessao.valorRendaPendente())
+                    + " pela renda de " + propriedade.nome() + ".\n\nO pagamento vai para " + credor.nome()
+                    + ".\nSaldo disponível: " + formatarDinheiro(devedor.saldo()) + ".";
+            if (!conseguePagar) {
+                texto += "\n\nFaltam " + formatarDinheiro(sessao.valorRendaPendente() - devedor.saldo())
+                        + ". Podes vender uma propriedade ao banco, entregá-la a " + credor.nome()
+                        + " como pagamento, ou declarar falência.";
+            }
+            Label mensagem = new Label(texto);
+            mensagem.setWrapText(true);
+            mensagem.setMaxWidth(470);
+            mensagem.getStyleClass().add("descricao-informacao-casa");
+            dialogo.getDialogPane().setContent(mensagem);
+
+            ButtonType pagar = new ButtonType("Pagar " + formatarDinheiro(sessao.valorRendaPendente()), ButtonBar.ButtonData.OK_DONE);
+            ButtonType vender = new ButtonType("Vender propriedade", ButtonBar.ButtonData.OTHER);
+            ButtonType entregar = new ButtonType("Dar propriedade a " + credor.nome(), ButtonBar.ButtonData.OTHER);
+            ButtonType falir = new ButtonType("Declarar falência", ButtonBar.ButtonData.NO);
+            List<ButtonType> opcoes = new ArrayList<>();
+            if (conseguePagar) opcoes.add(pagar);
+            if (!devedor.propriedades().isEmpty()) opcoes.add(vender);
+            if (!conseguePagar && !devedor.propriedades().isEmpty()) opcoes.add(entregar);
+            if (!conseguePagar) opcoes.add(falir);
+            dialogo.getDialogPane().getButtonTypes().setAll(opcoes);
+
+            ButtonType escolhida = dialogo.showAndWait().orElse(null);
+            if (escolhida == null) return;
+            if (escolhida == pagar) {
+                try {
+                    controlador.pagarRendaPendente();
+                    atualizar();
+                    rotuloEstado.setText(sessao.mensagemEstado());
+                } catch (IllegalStateException exception) {
+                    mostrarErro(exception.getMessage());
+                }
+                return;
+            }
+            if (escolhida == vender) {
+                List<CasaPropriedade> propriedades = List.copyOf(devedor.propriedades());
+                List<String> nomes = propriedades.stream().map(CasaPropriedade::nome).toList();
+                ChoiceDialog<String> escolhaPropriedade = new ChoiceDialog<>(nomes.get(0), nomes);
+                escolhaPropriedade.initOwner(getScene().getWindow());
+                escolhaPropriedade.setTitle("Vender propriedade");
+                escolhaPropriedade.setHeaderText("Escolhe uma propriedade para vender ao banco");
+                escolhaPropriedade.setContentText("Recebes metade do valor de compra e das melhorias:");
+                escolhaPropriedade.showAndWait().ifPresent(nome -> propriedades.stream()
+                        .filter(candidata -> candidata.nome().equals(nome)).findFirst()
+                        .ifPresent(controlador::venderPropriedadeParaBanco));
+                atualizar();
+                continue;
+            }
+            if (escolhida == entregar) {
+                List<CasaPropriedade> propriedades = List.copyOf(devedor.propriedades());
+                List<String> nomes = propriedades.stream().map(CasaPropriedade::nome).toList();
+                ChoiceDialog<String> escolhaPropriedade = new ChoiceDialog<>(nomes.get(0), nomes);
+                escolhaPropriedade.initOwner(getScene().getWindow());
+                escolhaPropriedade.setTitle("Dar propriedade para pagar a renda");
+                escolhaPropriedade.setHeaderText("Escolhe uma propriedade para entregar a " + credor.nome());
+                escolhaPropriedade.setContentText("A propriedade escolhida passa para o dono desta casa:");
+                escolhaPropriedade.showAndWait().ifPresent(nome -> propriedades.stream()
+                        .filter(candidata -> candidata.nome().equals(nome)).findFirst()
+                        .ifPresent(controlador::entregarPropriedadeComoRenda));
+                atualizar();
+                if (!sessao.temRendaPendente()) rotuloEstado.setText(sessao.mensagemEstado());
+                return;
+            }
+            if (escolhida == falir) {
+                try {
+                    controlador.declararFalenciaPorRenda();
+                    atualizar();
+                    rotuloEstado.setText(sessao.mensagemEstado());
+                } catch (IllegalStateException exception) {
+                    mostrarErro(exception.getMessage());
+                }
+            }
+            return;
+        }
     }
 
     private void configurarSobreposicaoCarta() {

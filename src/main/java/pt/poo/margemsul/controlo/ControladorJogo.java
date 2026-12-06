@@ -48,6 +48,31 @@ public final class ControladorJogo {
         atualizarRecorde();
     }
 
+    /** Paga a renda pendente e atualiza o recorde. */
+    public void pagarRendaPendente() {
+        sessao.pagarRendaPendente();
+        atualizarRecorde();
+    }
+
+    /** Vende uma propriedade ao banco para ajudar a pagar uma renda. */
+    public int venderPropriedadeParaBanco(CasaPropriedade propriedade) {
+        int valor = sessao.venderPropriedadeParaBanco(propriedade);
+        atualizarRecorde();
+        return valor;
+    }
+
+    /** Transfere uma propriedade ao credor como pagamento da renda pendente. */
+    public void entregarPropriedadeComoRenda(CasaPropriedade propriedade) {
+        sessao.entregarPropriedadeComoRenda(propriedade);
+        atualizarRecorde();
+    }
+
+    /** Declara falência por não conseguir pagar a renda pendente. */
+    public void declararFalenciaPorRenda() {
+        sessao.declararFalenciaPorRenda();
+        atualizarRecorde();
+    }
+
     /** Constrói uma melhoria e atualiza o recorde. */
     public void melhorarPropriedade() {
         sessao.construirPropriedadeAtual();
