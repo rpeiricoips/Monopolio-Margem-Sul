@@ -530,7 +530,7 @@ public final class EcraTabuleiro extends StackPane {
         }
 
         private void atualizar(CasaTabuleiro casa, List<Jogador> jogadores, int indice, Jogador jogadorEmAnimacao) {
-            titulo.setText(nomeApresentacao(casa));
+            titulo.setText(nomeApresentacao(casa) + (casa instanceof CasaPropriedade p && p.nivel() > 0 ? "\nM" + p.nivel() : ""));
             double escalaTexto = Math.min(larguraCasa, tamanhoCasa);
             titulo.setStyle("-fx-font-size: " + fonteTitulo(escalaTexto, titulo.getText().length()) + "px;");
             String textoAcessivel = casa.nome();
