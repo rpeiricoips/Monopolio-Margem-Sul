@@ -176,10 +176,10 @@
 }
 .casa-tabuleiro {
     -fx-background-color: linear-gradient(to bottom right, #ffffff, #edf5ee);
-    -fx-background-radius: 3px;
-    -fx-border-color: #bed5c4;
-    -fx-border-width: 0.6px;
-    -fx-border-radius: 3px;
+    -fx-background-radius: 5px;
+    -fx-border-color: #c1d7c8;
+    -fx-border-width: 1px;
+    -fx-border-radius: 5px;
     -fx-padding: 1px;
     -fx-cursor: hand;
     -fx-effect: dropshadow(gaussian, rgba(18,62,43,0.10), 2, 0.05, 0, 1);
@@ -188,6 +188,8 @@
     -fx-background-color: linear-gradient(to bottom right, #ffffff, #dcf1d6);
     -fx-border-color: #79bd58;
     -fx-border-width: 1.2px;
+    -fx-background-radius: 4px;
+    -fx-border-radius: 4px;
     -fx-effect: dropshadow(gaussian, rgba(32,139,90,0.30), 7, 0.12, 0, 2);
 }
 .casa-tabuleiro.casa-destino {
@@ -196,9 +198,18 @@
     -fx-border-width: 2px;
     -fx-effect: dropshadow(gaussian, rgba(76,166,68,0.65), 12, 0.28, 0, 0);
 }
-.categoria-casa { -fx-font-size: 6px; -fx-font-weight: 900; -fx-padding: 2px 2px; -fx-background-radius: 2px; -fx-text-overrun: clip; }
-.nome-casa { -fx-font-size: 7.2px; -fx-font-weight: 700; -fx-text-alignment: center; -fx-text-fill: #283630; -fx-text-overrun: clip; -fx-line-spacing: 0px; }
+.categoria-casa { -fx-font-size: 8px; -fx-font-weight: 900; -fx-padding: 2px 3px; -fx-background-radius: 4px; -fx-text-overrun: ellipsis; }
+.nome-casa { -fx-font-size: 11px; -fx-font-weight: 700; -fx-text-alignment: center; -fx-text-fill: #243a30; -fx-text-overrun: clip; -fx-line-spacing: 0.5px; -fx-padding: 1px 2px; }
 .miniatura-casa-tabuleiro { -fx-effect: dropshadow(gaussian, rgba(16, 61, 45, 0.18), 3, 0.08, 0, 1); }
+.preco-casa {
+    -fx-background-color: #e8f2eb;
+    -fx-background-radius: 4px;
+    -fx-text-fill: #164b35;
+    -fx-font-size: 8px;
+    -fx-font-weight: 900;
+    -fx-padding: 1px 5px;
+    -fx-text-overrun: ellipsis;
+}
 .tooltip {
     -fx-background-color: #173d2d;
     -fx-background-radius: 8px;
@@ -207,8 +218,20 @@
     -fx-font-weight: 700;
     -fx-padding: 7px 10px;
 }
-.proprietario-casa { -fx-font-size: 6.8px; -fx-font-weight: 700; -fx-text-fill: #596962; -fx-text-overrun: ellipsis; }
+.proprietario-casa {
+    -fx-background-color: #eaf3ed;
+    -fx-background-radius: 5px;
+    -fx-border-color: transparent;
+    -fx-border-radius: 5px;
+    -fx-border-width: 1px;
+    -fx-font-size: 8px;
+    -fx-font-weight: 700;
+    -fx-text-fill: #234b36;
+    -fx-padding: 1px 5px;
+    -fx-text-overrun: ellipsis;
+}
 .pecas-casa { -fx-alignment: center; }
+.coluna-acoes .button { -fx-font-size: 12px; -fx-padding: 9px 8px; }
 .imagem-informacao-casa { -fx-effect: dropshadow(gaussian, rgba(16, 61, 45, 0.18), 8, 0.08, 0, 3); }
 .moldura-informacao-casa {
     -fx-background-color: #f9f0e2;

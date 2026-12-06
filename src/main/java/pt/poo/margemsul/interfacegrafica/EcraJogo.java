@@ -76,7 +76,7 @@ public final class EcraJogo extends BorderPane {
         this.ecraTabuleiro = new EcraTabuleiro(this.fotografiasJogadores);
         ecraTabuleiro.definirAcaoAoSelecionarCasa(this::mostrarInformacaoCasa);
         getStyleClass().add("ecra-jogo");
-        setPadding(new Insets(12));
+        setPadding(new Insets(8));
         setTop(criarCabecalho());
         configurarSobreposicaoCarta();
         StackPane conteudoJogo = new StackPane(criarAreaJogo(), sobreposicaoCarta);
@@ -103,9 +103,9 @@ public final class EcraJogo extends BorderPane {
 
     private HBox criarAreaJogo() {
         ScrollPane colunaInformacao = criarColunaRolavel(criarPainelInformacao());
-        colunaInformacao.setPrefWidth(200);
-        colunaInformacao.setMinWidth(200);
-        colunaInformacao.setMaxWidth(200);
+        colunaInformacao.setPrefWidth(176);
+        colunaInformacao.setMinWidth(176);
+        colunaInformacao.setMaxWidth(176);
 
         VBox colunaTabuleiro = new VBox(ecraTabuleiro);
         colunaTabuleiro.setAlignment(Pos.CENTER);
@@ -116,11 +116,12 @@ public final class EcraJogo extends BorderPane {
         HBox.setHgrow(colunaTabuleiro, Priority.ALWAYS);
 
         ScrollPane colunaAcoes = criarColunaRolavel(criarPainelAcoes());
-        colunaAcoes.setPrefWidth(200);
-        colunaAcoes.setMinWidth(200);
-        colunaAcoes.setMaxWidth(200);
+        colunaAcoes.getStyleClass().add("coluna-acoes");
+        colunaAcoes.setPrefWidth(176);
+        colunaAcoes.setMinWidth(176);
+        colunaAcoes.setMaxWidth(176);
 
-        HBox area = new HBox(10, colunaInformacao, colunaTabuleiro, colunaAcoes);
+        HBox area = new HBox(8, colunaInformacao, colunaTabuleiro, colunaAcoes);
         area.setAlignment(Pos.CENTER);
         return area;
     }
