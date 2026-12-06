@@ -54,7 +54,6 @@ public final class EcraJogo extends BorderPane {
     private final Label tituloTurno = new Label();
     private final Label rotuloPosicao = new Label();
     private final Label rotuloSaldo = new Label();
-    private final Label rotuloPatrimonio = new Label();
     private final Label rotuloCasaAtual = new Label();
     private final VistaDados vistaDados = new VistaDados();
     private final Label rotuloEstado = new Label();
@@ -151,7 +150,7 @@ public final class EcraJogo extends BorderPane {
         areaJogadores.getStyleClass().add("lista-jogadores-detalhada");
         Label tituloJogadores = new Label("JOGADORES EM PARTIDA");
         tituloJogadores.getStyleClass().add("etiqueta");
-        Label descricaoJogadores = new Label("Saldo, património, posição e cartas de propriedade. Sorte e Margem aplicam-se de imediato.");
+        Label descricaoJogadores = new Label("Dinheiro, posição e propriedades de cada jogador. Sorte e Margem aplicam-se de imediato.");
         descricaoJogadores.getStyleClass().add("texto-secundario");
         descricaoJogadores.setWrapText(true);
         cartaoJogadores.getChildren().addAll(tituloJogadores, descricaoJogadores, areaJogadores);
@@ -173,14 +172,10 @@ public final class EcraJogo extends BorderPane {
         VBox identidadeJogador = new VBox(3, tituloTurno, rotuloPosicao);
         HBox cabecalhoJogador = new HBox(10, avatarTurno, identidadeJogador);
         cabecalhoJogador.setAlignment(Pos.CENTER_LEFT);
-        HBox finances = new HBox(8);
         VBox saldo = metric("DINHEIRO", rotuloSaldo);
-        VBox assets = metric("PATRIMÓNIO", rotuloPatrimonio);
-        HBox.setHgrow(saldo, Priority.ALWAYS);
-        HBox.setHgrow(assets, Priority.ALWAYS);
+        saldo.setMaxWidth(Double.MAX_VALUE);
         rotuloCasaAtual.getStyleClass().add("casa-atual");
-        cartaoJogador.getChildren().addAll(cabecalhoJogador, finances, rotuloCasaAtual);
-        finances.getChildren().addAll(saldo, assets);
+        cartaoJogador.getChildren().addAll(cabecalhoJogador, saldo, rotuloCasaAtual);
 
         VBox cartaoDados = new VBox(8);
         cartaoDados.getStyleClass().add("cartao-informacao");
@@ -306,7 +301,6 @@ public final class EcraJogo extends BorderPane {
                 ? "Preso · " + atual.tentativasPrisao() + " de 3 tentativas"
                 : "Ronda " + sessao.ronda() + "  ·  " + sessao.dificuldade().nomeApresentacao());
         rotuloSaldo.setText(formatarDinheiro(atual.saldo()));
-        rotuloPatrimonio.setText(formatarDinheiro(atual.patrimonioLiquido()));
         avatarTurno.atualizar(fotografiaDoJogador(sessao.jogadores().indexOf(atual)), atual.nome(), atual.cor());
         CasaTabuleiro casaAtual = sessao.tabuleiro().casaNaPosicao(atual.posicao());
         rotuloCasaAtual.setText("Casa atual  ·  " + casaAtual.nome());
@@ -364,13 +358,8 @@ public final class EcraJogo extends BorderPane {
         HBox cabecalho = new HBox(9, avatar, identificacao);
         cabecalho.setAlignment(Pos.CENTER_LEFT);
 
-        VBox saldo = metricaDetalhe("SALDO", formatarDinheiro(jogador.saldo()));
-        VBox patrimonio = metricaDetalhe("PATRIMÓNIO", formatarDinheiro(jogador.patrimonioLiquido()));
-        HBox indicadores = new HBox(6, saldo, patrimonio);
-        HBox.setHgrow(saldo, Priority.ALWAYS);
-        HBox.setHgrow(patrimonio, Priority.ALWAYS);
+        VBox saldo = metricaDetalhe("DINHEIRO", formatarDinheiro(jogador.saldo()));
         saldo.setMaxWidth(Double.MAX_VALUE);
-        patrimonio.setMaxWidth(Double.MAX_VALUE);
 
         String posicao = sessao.tabuleiro().casaNaPosicao(jogador.posicao()).nome();
         if (jogador.estaPreso()) posicao = "Preso na casa da prisão · tentativa " + jogador.tentativasPrisao() + " de 3";
@@ -418,7 +407,7 @@ public final class EcraJogo extends BorderPane {
             botaoPropriedades.setText(textoBotaoPropriedades(mostrar, jogador.propriedades().size()));
         });
 
-        cartao.getChildren().addAll(cabecalho, indicadores, localizacao, botaoPropriedades, propriedades);
+        cartao.getChildren().addAll(cabecalho, saldo, localizacao, botaoPropriedades, propriedades);
         return cartao;
     }
 
