@@ -10,98 +10,98 @@ skinparam class {
 }
 
 package "Interface gráfica JavaFX" {
-  class AplicacaoPrincipal
-  class EcraInicial
-  class EcraJogo
-  class EcraTabuleiro
-  class ConfiguracaoJogo
+  class MainApplication
+  class StartScreen
+  class GameScreen
+  class BoardView
+  class GameConfiguration
 }
 
 package "Controlo" {
-  class ControladorJogo
-  class ArmazenamentoRecorde
+  class GameController
+  class HighScoreStorage
 }
 
 package "Modelo" {
-  class SessaoJogo {
-    - jogadores: List<Jogador>
+  class GameSession {
+    - jogadores: List<Player>
     - ronda: int
     - jaLancouDados: boolean
-    + lancarDados(): ResultadoTurno
+    + lancarDados(): TurnResult
     + comprarPropriedadePendente(): void
     + construirPropriedadeAtual(): void
     + terminarTurno(): void
     + cobrar(...): void
   }
-  class Tabuleiro
-  class Jogador {
+  class Board
+  class Player {
     - nome: String
     - saldo: int
     - posicao: int
     - falido: boolean
     + patrimonioLiquido(): int
   }
-  abstract class CasaTabuleiro {
+  abstract class BoardSpace {
     - nome: String
     + resolver(partida, jogador): void
   }
-  class CasaPropriedade {
-    - grupo: GrupoPropriedade
+  class PropertySpace {
+    - grupo: PropertyGroup
     - precoCompra: int
-    - proprietario: Jogador
+    - proprietario: Player
     - nivel: int
     + renda(...): int
   }
-  abstract class CasaAcao
-  class CasaCarta
-  class CasaTaxa
-  class CasaInicio
-  class CasaEstacionamento
-  class CasaPrisao
-  class CasaVaiParaPrisao
-  class BaralhoCartas
-  abstract class CartaJogo {
+  abstract class ActionSpace
+  class CardSpace
+  class TaxSpace
+  class StartSpace
+  class ParkingSpace
+  class JailSpace
+  class GoToJailSpace
+  class CardDeck
+  abstract class GameCard {
     + aplicar(partida, jogador): void
   }
-  class CartaMonetaria
-  class CartaDeslocacao
-  class CartaEncargoPropriedade
-  class LancadorDados
-  class LancamentoDados
-  enum NivelDificuldade
-  enum GrupoPropriedade
-  enum EstadoPartida
-  class Recorde <<record>>
+  class MoneyCard
+  class MovementCard
+  class PropertyChargeCard
+  class DiceRoller
+  class DiceRoll
+  enum DifficultyLevel
+  enum PropertyGroup
+  enum GameState
+  class HighScore <<record>>
 }
 
-AplicacaoPrincipal --> EcraInicial
-AplicacaoPrincipal --> EcraJogo
-EcraInicial ..> ConfiguracaoJogo
-EcraJogo --> ControladorJogo
-EcraJogo --> EcraTabuleiro
-ControladorJogo --> SessaoJogo
-ControladorJogo --> ArmazenamentoRecorde
-SessaoJogo *-- Tabuleiro
-SessaoJogo *-- "2..4" Jogador
-SessaoJogo *-- LancadorDados
-SessaoJogo --> NivelDificuldade
-Tabuleiro *-- "40" CasaTabuleiro
-CasaTabuleiro <|-- CasaPropriedade
-CasaTabuleiro <|-- CasaAcao
-CasaAcao <|-- CasaCarta
-CasaAcao <|-- CasaTaxa
-CasaAcao <|-- CasaInicio
-CasaAcao <|-- CasaEstacionamento
-CasaAcao <|-- CasaPrisao
-CasaAcao <|-- CasaVaiParaPrisao
-CasaCarta --> BaralhoCartas
-BaralhoCartas *-- "várias" CartaJogo
-CartaJogo <|-- CartaMonetaria
-CartaJogo <|-- CartaDeslocacao
-CartaJogo <|-- CartaEncargoPropriedade
-CasaPropriedade --> "0..1" Jogador : proprietário
-CasaPropriedade --> GrupoPropriedade
-Jogador --> "0..*" CasaPropriedade : património
-LancadorDados ..> LancamentoDados
-SessaoJogo --> EstadoPartida
+MainApplication --> StartScreen
+MainApplication --> GameScreen
+StartScreen ..> GameConfiguration
+GameScreen --> GameController
+GameScreen --> BoardView
+GameController --> GameSession
+GameController --> HighScoreStorage
+GameSession *-- Board
+GameSession *-- "2..4" Player
+GameSession *-- DiceRoller
+GameSession --> DifficultyLevel
+Board *-- "40" BoardSpace
+BoardSpace <|-- PropertySpace
+BoardSpace <|-- ActionSpace
+ActionSpace <|-- CardSpace
+ActionSpace <|-- TaxSpace
+ActionSpace <|-- StartSpace
+ActionSpace <|-- ParkingSpace
+ActionSpace <|-- JailSpace
+ActionSpace <|-- GoToJailSpace
+CardSpace --> CardDeck
+CardDeck *-- "várias" GameCard
+GameCard <|-- MoneyCard
+GameCard <|-- MovementCard
+GameCard <|-- PropertyChargeCard
+PropertySpace --> "0..1" Player : proprietário
+PropertySpace --> PropertyGroup
+Player --> "0..*" PropertySpace : património
+DiceRoller ..> DiceRoll
+GameSession --> GameState
 @enduml

@@ -204,17 +204,17 @@ class DiagramaClasses(Flowable):
         c.drawString(right_x + 12, self.height - 17, "HERANÇA E POLIMORFISMO")
 
         # Camadas da aplicação e do controlo.
-        caixa_classe(c, 105, 365, 100, 35, "AplicacaoPrincipal", fill=COR_BRANCA)
-        caixa_classe(c, 25, 305, 105, 38, "EcraInicial", ["configura jogadores"])
-        caixa_classe(c, 190, 305, 105, 38, "EcraJogo", ["atualiza a interface"])
-        caixa_classe(c, 198, 240, 118, 40, "ControladorJogo", ["liga a interface ao modelo"])
-        caixa_classe(c, 35, 240, 112, 40, "ArmazenamentoRecorde", ["grava o recorde"])
-        caixa_classe(c, 201, 168, 130, 46, "SessaoJogo", ["turnos e regras", "estado da partida"])
-        caixa_classe(c, 15, 168, 86, 42, "NivelDificuldade", ["fatores económicos"])
-        caixa_classe(c, 112, 168, 81, 42, "LancadorDados", ["dois dados"])
-        caixa_classe(c, 20, 95, 85, 42, "Tabuleiro", ["40 casas"])
-        caixa_classe(c, 127, 95, 87, 42, "CasaTabuleiro", ["resolver()"], abstrata=True)
-        caixa_classe(c, 236, 95, 85, 42, "Jogador", ["dinheiro e bens"])
+        caixa_classe(c, 105, 365, 100, 35, "MainApplication", fill=COR_BRANCA)
+        caixa_classe(c, 25, 305, 105, 38, "StartScreen", ["configura jogadores"])
+        caixa_classe(c, 190, 305, 105, 38, "GameScreen", ["atualiza a interface"])
+        caixa_classe(c, 198, 240, 118, 40, "GameController", ["liga a interface ao modelo"])
+        caixa_classe(c, 35, 240, 112, 40, "HighScoreStorage", ["grava o recorde"])
+        caixa_classe(c, 201, 168, 130, 46, "GameSession", ["turnos e regras", "estado da partida"])
+        caixa_classe(c, 15, 168, 86, 42, "DifficultyLevel", ["fatores económicos"])
+        caixa_classe(c, 112, 168, 81, 42, "DiceRoller", ["dois dados"])
+        caixa_classe(c, 20, 95, 85, 42, "Board", ["40 casas"])
+        caixa_classe(c, 127, 95, 87, 42, "BoardSpace", ["resolver()"], abstrata=True)
+        caixa_classe(c, 236, 95, 85, 42, "Player", ["dinheiro e bens"])
         seta(c, 155, 365, 77, 343)
         seta(c, 155, 365, 243, 343)
         seta(c, 242, 305, 242, 280)
@@ -233,34 +233,34 @@ class DiagramaClasses(Flowable):
         # Hierarquias do domínio. Os triângulos vazios representam herança.
         bx = right_x
         center = bx + right_w / 2
-        caixa_classe(c, center - 65, 360, 130, 39, "CasaTabuleiro", ["resolver(partida, jogador)"], abstrata=True, fill=COR_BRANCA)
-        caixa_classe(c, bx + 22, 290, 126, 42, "CasaPropriedade", ["preço, renda, dono, nível"])
-        caixa_classe(c, bx + right_w - 148, 290, 126, 42, "CasaAcao", ["casa não comprável"], abstrata=True)
+        caixa_classe(c, center - 65, 360, 130, 39, "BoardSpace", ["resolver(partida, jogador)"], abstrata=True, fill=COR_BRANCA)
+        caixa_classe(c, bx + 22, 290, 126, 42, "PropertySpace", ["preço, renda, dono, nível"])
+        caixa_classe(c, bx + right_w - 148, 290, 126, 42, "ActionSpace", ["casa não comprável"], abstrata=True)
         seta(c, bx + 85, 332, center - 15, 360, ponta_aberta=True)
         seta(c, bx + right_w - 85, 332, center + 15, 360, ponta_aberta=True)
         c.setStrokeColor(COR_SECUNDARIA)
         c.line(bx + right_w - 85, 290, bx + right_w - 85, 264)
         c.line(bx + 30, 264, bx + right_w - 30, 264)
-        tipos_de_acao = ["CasaCarta", "CasaTaxa", "CasaInicio", "CasaEstacionamento", "CasaPrisao", "CasaVaiParaPrisao"]
+        tipos_de_acao = ["CardSpace", "TaxSpace", "StartSpace", "ParkingSpace", "JailSpace", "GoToJailSpace"]
         for indice, titulo in enumerate(tipos_de_acao):
             x = bx + 16 + indice * 65
             y = 195
             caixa_classe(c, x, y, 60, 38, titulo, tamanho_titulo=5.9)
             c.line(x + 30, y + 38, x + 30, 264)
         seta(c, bx + right_w - 85, 264, bx + right_w - 85, 290, ponta_aberta=True)
-        caixa_classe(c, center - 55, 110, 110, 40, "CartaJogo", ["aplicar(partida, jogador)"], abstrata=True)
+        caixa_classe(c, center - 55, 110, 110, 40, "GameCard", ["aplicar(partida, jogador)"], abstrata=True)
         tipos_de_carta = [
-            ("CartaMonetaria", bx + 18), ("CartaDeslocacao", bx + 137), ("CartaEncargoPropriedade", bx + 256)
+            ("MoneyCard", bx + 18), ("MovementCard", bx + 137), ("PropertyChargeCard", bx + 256)
         ]
         for titulo, x in tipos_de_carta:
             caixa_classe(c, x, 45, 105, 38, titulo, tamanho_titulo=7.1)
             seta(c, x + 52, 83, center, 110, ponta_aberta=True)
-        caixa_classe(c, bx + right_w - 128, 117, 102, 36, "BaralhoCartas", tamanho_titulo=7.5)
+        caixa_classe(c, bx + right_w - 128, 117, 102, 36, "CardDeck", tamanho_titulo=7.5)
         seta(c, bx + 67, 195, bx + right_w - 77, 153, tracejada=True)
         seta(c, bx + right_w - 128, 135, center + 55, 132, tracejada=True)
         c.setFillColor(COR_SECUNDARIA)
         c.setFont(FONTE, 6.2)
-        c.drawString(bx + 12, 13, "CasaCarta usa BaralhoCartas; cada subtipo implementa um efeito próprio.")
+        c.drawString(bx + 12, 13, "CardSpace usa CardDeck; cada subtipo implementa um efeito próprio.")
         c.restoreState()
 
 
@@ -431,7 +431,7 @@ def construir_conteudo():
     conteudo.extend(marcador(item) for item in regras)
     conteudo.append(paragrafo("As ações de compra, melhoria, lançamento e fim de turno só ficam disponíveis quando o estado da sessão as permite. Campos vazios, nomes repetidos e nomes com mais de 18 caracteres são rejeitados no menu.", "body_small"))
 
-    conteudo.extend([PageBreak(), paragrafo("2. Tabuleiro, dificuldade e pontuação", "h1")])
+    conteudo.extend([PageBreak(), paragrafo("2. Board, dificuldade e pontuação", "h1")])
     conteudo.append(paragrafo("O percurso tem 40 casas e inclui 21 localidades e quatro propriedades de transporte. As outras casas incluem Início, cartas, taxas, estacionamento e prisão. O percurso representa a margem sul do Tejo, de Cacilhas e Almada até ao eixo Palmela-Setúbal, com travessias fluviais e ligações ferroviárias.", "body"))
     conteudo.append(paragrafo("Grupos de propriedades", "h2"))
     grupos = [
@@ -458,7 +458,7 @@ def construir_conteudo():
     conteudo.extend([NextPageTemplate("landscape"), PageBreak(), paragrafo("3. Diagrama de classes UML", "h1")])
     conteudo.append(paragrafo("O diagrama mostra a separação entre interface, controlo e modelo, as composições principais e as hierarquias que suportam o polimorfismo.", "body_small"))
     conteudo.append(DiagramaClasses())
-    conteudo.append(paragrafo("As casas são resolvidas por <b>CasaTabuleiro.resolver</b>; as cartas aplicam o respetivo efeito por <b>CartaJogo.aplicar</b>. O diagrama PlantUML editável inclui também as entidades de estado e as multiplicidades.", "caption"))
+    conteudo.append(paragrafo("As casas são resolvidas por <b>BoardSpace.resolver</b>; as cartas aplicam o respetivo efeito por <b>GameCard.aplicar</b>. O diagrama PlantUML editável inclui também as entidades de estado e as multiplicidades.", "caption"))
 
     conteudo.extend([NextPageTemplate("portrait"), PageBreak(), paragrafo("4. Interface gráfica", "h1")])
     conteudo.append(paragrafo("O menu inicial configura dois a quatro jogadores, nomes e dificuldade e apresenta o recorde guardado. A janela de jogo organiza o tabuleiro à esquerda e a informação de turno à direita: dinheiro, património, casa atual, estado dos jogadores, recorde, histórico e ações disponíveis."))
@@ -472,8 +472,8 @@ def construir_conteudo():
     conteudo.append(paragrafo("Princípios de POO", "h2"))
     linhas_poo = [
         [paragrafo("Conceito", "cell_bold"), paragrafo("Aplicação no projeto", "cell_bold")],
-        [paragrafo("Encapsulamento", "cell"), paragrafo("Campos privados e operações controladas em Jogador, CasaPropriedade e SessaoJogo; as coleções expostas são não modificáveis.", "cell")],
-        [paragrafo("Herança", "cell"), paragrafo("CasaTabuleiro divide-se em CasaPropriedade e CasaAcao. CasaAcao tem tipos concretos para cartas, taxas, início, estacionamento e prisão.", "cell")],
+        [paragrafo("Encapsulamento", "cell"), paragrafo("Campos privados e operações controladas em Player, PropertySpace e GameSession; as coleções expostas são não modificáveis.", "cell")],
+        [paragrafo("Herança", "cell"), paragrafo("BoardSpace divide-se em PropertySpace e ActionSpace. ActionSpace tem tipos concretos para cartas, taxas, início, estacionamento e prisão.", "cell")],
         [paragrafo("Polimorfismo", "cell"), paragrafo("resolver() trata a chegada a cada tipo de casa; aplicar() executa o efeito de cada tipo de carta.", "cell")],
         [paragrafo("Modularidade", "cell"), paragrafo("Interface gráfica JavaFX, coordenação de ações e regras de domínio estão em pacotes separados.", "cell")],
         [paragrafo("Exceções", "cell"), paragrafo("A sessão rejeita ações inválidas com exceções de estado/argumento; a interface mostra uma mensagem. O acesso ao ficheiro do recorde trata falhas de leitura e escrita.", "cell")],
@@ -482,10 +482,10 @@ def construir_conteudo():
     conteudo.append(paragrafo("Correspondência aos requisitos", "h2"))
     linhas_requisitos = [
         [paragrafo("Requisito", "cell_bold"), paragrafo("Onde", "cell_bold")],
-        [paragrafo("Java e JavaFX", "cell"), paragrafo("AplicacaoPrincipal, EcraInicial, EcraJogo, EcraTabuleiro", "cell")],
-        [paragrafo("Cartas e dados relevantes", "cell"), paragrafo("BaralhoCartas, CartaJogo e LancadorDados usados na progressão", "cell")],
-        [paragrafo("Dois níveis; nova partida", "cell"), paragrafo("NivelDificuldade e menu de configuração", "cell")],
-        [paragrafo("Pontuação atual e máxima", "cell"), paragrafo("Jogador.patrimonioLiquido e ArmazenamentoRecorde", "cell")],
+        [paragrafo("Java e JavaFX", "cell"), paragrafo("MainApplication, StartScreen, GameScreen, BoardView", "cell")],
+        [paragrafo("Cartas e dados relevantes", "cell"), paragrafo("CardDeck, GameCard e DiceRoller usados na progressão", "cell")],
+        [paragrafo("Dois níveis; nova partida", "cell"), paragrafo("DifficultyLevel e menu de configuração", "cell")],
+        [paragrafo("Pontuação atual e máxima", "cell"), paragrafo("Player.patrimonioLiquido e HighScoreStorage", "cell")],
         [paragrafo("Vitória e derrota", "cell"), paragrafo("Último jogador solvente; falência por dívida", "cell")],
         [paragrafo("Diagrama e JavaDoc", "cell"), paragrafo("documentacao/diagrama-classes.puml e comentários JavaDoc", "cell")],
     ]

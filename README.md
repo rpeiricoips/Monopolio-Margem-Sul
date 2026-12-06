@@ -34,7 +34,7 @@ Se instalaste o Maven noutra pasta, substitui esse caminho pela localização da
 
 ### Iniciar pelo IntelliJ IDEA
 
-Abre como projeto a pasta que contém `pom.xml`, configura o JDK 21 e aguarda que o Maven descarregue as dependências. Depois executa a classe principal `pt.poo.margemsul.AplicacaoPrincipal`.
+Abre como projeto a pasta que contém `pom.xml`, configura o JDK 21 e aguarda que o Maven descarregue as dependências. Depois executa a classe principal `pt.poo.margemsul.MainApplication`.
 
 Para gerar o pacote compilado:
 
