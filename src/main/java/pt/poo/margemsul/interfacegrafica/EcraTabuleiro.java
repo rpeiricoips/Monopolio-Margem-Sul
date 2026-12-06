@@ -18,6 +18,7 @@ import javafx.geometry.Rectangle2D;
 import javafx.scene.control.Label;
 import javafx.scene.control.Tooltip;
 import javafx.scene.effect.DropShadow;
+import javafx.scene.effect.GaussianBlur;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.HBox;
@@ -28,11 +29,11 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
 import javafx.scene.paint.Color;
+import javafx.scene.shape.Rectangle;
 import javafx.stage.Screen;
 import javafx.util.Duration;
 import pt.poo.margemsul.modelo.CasaPropriedade;
 import pt.poo.margemsul.modelo.CasaTabuleiro;
-import pt.poo.margemsul.modelo.EstadoPartida;
 import pt.poo.margemsul.modelo.Jogador;
 import pt.poo.margemsul.modelo.SessaoJogo;
 import pt.poo.margemsul.modelo.Tabuleiro;
@@ -48,17 +49,18 @@ public final class EcraTabuleiro extends StackPane {
     private final Pane camadaPeoes = new Pane();
     private final Region baseTabuleiro = new Region();
     private final List<Optional<Image>> fotografiasJogadores;
-    private final Label rotuloRondaCentro = new Label();
-    private final Label rotuloTurnoCentro = new Label();
-    private VBox centro;
-    private ImageView logo;
-    private Label descricaoCentro;
+    private StackPane centro;
+    private Pane painelImagemCentro;
+    private ImageView imagemFundoCentro;
+    private ImageView imagemCompletaCentro;
+    private Rectangle sombraCentro;
+    private Rectangle recorteCentro;
     private double tamanhoCasa = 58;
     private Consumer<CasaTabuleiro> aoSelecionarCasa = casa -> { };
     private SessaoJogo sessaoAtual;
     private boolean animacaoEntradaIniciada;
 
-    /** Cria a grelha do percurso, a base com relevo e o painel central. */
+    /** Cria a grelha do percurso, a base com relevo e a imagem central. */
     public EcraTabuleiro(List<Optional<Image>> fotografiasJogadores) {
         this.fotografiasJogadores = List.copyOf(fotografiasJogadores);
         getStyleClass().add("plataforma-tabuleiro");
@@ -88,23 +90,34 @@ public final class EcraTabuleiro extends StackPane {
             });
         }
 
-        centro = new VBox(12);
+        centro = new StackPane();
         centro.getStyleClass().add("centro-tabuleiro");
         centro.setAlignment(Pos.CENTER);
-        ImageView logo = new ImageView(new Image(getClass().getResource("/imagens/logotipo-margem-sul.png").toExternalForm()));
-        this.logo = logo;
-        logo.setPreserveRatio(true);
-        logo.setSmooth(true);
-        StackPane molduraLogotipo = new StackPane(logo);
-        molduraLogotipo.getStyleClass().add("moldura-logotipo-centro");
-        molduraLogotipo.setPadding(new Insets(4));
-        rotuloRondaCentro.getStyleClass().add("ronda-centro");
-        rotuloTurnoCentro.getStyleClass().add("turno-centro");
-        rotuloTurnoCentro.setWrapText(true);
-        descricaoCentro = new Label("Lança os dados, escolhe as tuas propriedades e percorre a margem do Tejo.");
-        descricaoCentro.getStyleClass().add("descricao-centro");
-        descricaoCentro.setWrapText(true);
-        centro.getChildren().addAll(molduraLogotipo, rotuloRondaCentro, rotuloTurnoCentro, descricaoCentro);
+        painelImagemCentro = new Pane();
+        recorteCentro = new Rectangle();
+        painelImagemCentro.setClip(recorteCentro);
+        Image logotipo = new Image(getClass().getResource("/imagens/logotipo-margem-sul.png").toExternalForm());
+
+        imagemFundoCentro = new ImageView(logotipo);
+        imagemFundoCentro.setManaged(false);
+        imagemFundoCentro.setPreserveRatio(true);
+        imagemFundoCentro.setSmooth(true);
+        imagemFundoCentro.setOpacity(0.36);
+        imagemFundoCentro.setEffect(new GaussianBlur(20));
+
+        sombraCentro = new Rectangle();
+        sombraCentro.setManaged(false);
+        sombraCentro.setFill(Color.rgb(13, 49, 37, 0.16));
+
+        imagemCompletaCentro = new ImageView(logotipo);
+        imagemCompletaCentro.setManaged(false);
+        imagemCompletaCentro.setPreserveRatio(true);
+        imagemCompletaCentro.setSmooth(true);
+
+        painelImagemCentro.getChildren().addAll(imagemFundoCentro, sombraCentro, imagemCompletaCentro);
+        centro.getChildren().add(painelImagemCentro);
+        painelImagemCentro.widthProperty().addListener((obs, antigo, novo) -> dimensionarImagensCentro());
+        painelImagemCentro.heightProperty().addListener((obs, antigo, novo) -> dimensionarImagensCentro());
         grelha.add(centro, 1, 1, 9, 9);
         GridPane.setHgrow(centro, Priority.ALWAYS);
         GridPane.setVgrow(centro, Priority.ALWAYS);
@@ -167,14 +180,44 @@ public final class EcraTabuleiro extends StackPane {
         camadaPeoes.setPrefSize(dimensaoFace, dimensaoFace);
         camadaPeoes.setMaxSize(dimensaoFace, dimensaoFace);
         centro.setMaxSize(tamanhoCasa * 9, tamanhoCasa * 9);
-        centro.setPadding(new Insets(tamanhoCasa * 0.42));
-        logo.setFitWidth(tamanhoCasa * 4.2);
-        logo.setFitHeight(tamanhoCasa * 2.4);
-        descricaoCentro.setMaxWidth(tamanhoCasa * 6);
         setMinSize(dimensaoExteriorMinima, dimensaoExteriorMinima);
         setPrefSize(dimensaoExterior, dimensaoExterior);
         setMaxSize(dimensaoExterior, dimensaoExterior);
         requestLayout();
+        dimensionarImagensCentro();
+    }
+
+    /** Preenche o centro com uma versão desfocada e mostra o logótipo inteiro, sem o esticar. */
+    private void dimensionarImagensCentro() {
+        if (painelImagemCentro == null) return;
+        double largura = painelImagemCentro.getWidth();
+        double altura = painelImagemCentro.getHeight();
+        if (largura <= 0 || altura <= 0) return;
+
+        recorteCentro.setWidth(largura);
+        recorteCentro.setHeight(altura);
+        sombraCentro.setWidth(largura);
+        sombraCentro.setHeight(altura);
+        sombraCentro.relocate(0, 0);
+
+        Image imagem = imagemCompletaCentro.getImage();
+        if (imagem == null || imagem.getWidth() <= 0 || imagem.getHeight() <= 0) return;
+
+        double escalaFundo = Math.max(largura / imagem.getWidth(), altura / imagem.getHeight());
+        double larguraFundo = imagem.getWidth() * escalaFundo;
+        double alturaFundo = imagem.getHeight() * escalaFundo;
+        imagemFundoCentro.setFitWidth(larguraFundo);
+        imagemFundoCentro.setFitHeight(alturaFundo);
+        imagemFundoCentro.relocate((largura - larguraFundo) / 2, (altura - alturaFundo) / 2);
+
+        double margem = Math.min(largura, altura) * 0.035;
+        double escalaLogotipo = Math.min((largura - margem * 2) / imagem.getWidth(),
+                (altura - margem * 2) / imagem.getHeight());
+        double larguraLogotipo = imagem.getWidth() * escalaLogotipo;
+        double alturaLogotipo = imagem.getHeight() * escalaLogotipo;
+        imagemCompletaCentro.setFitWidth(larguraLogotipo);
+        imagemCompletaCentro.setFitHeight(alturaLogotipo);
+        imagemCompletaCentro.relocate((largura - larguraLogotipo) / 2, (altura - alturaLogotipo) / 2);
     }
 
     /** Atualiza proprietários e peões segundo o estado atual da sessão. */
@@ -188,10 +231,6 @@ public final class EcraTabuleiro extends StackPane {
         for (int i = 0; i < sessao.tabuleiro().casas().size(); i++) {
             casasVisuais.get(i).atualizar(sessao.tabuleiro().casaNaPosicao(i), sessao.jogadores(), i, jogadorEmAnimacao);
         }
-        rotuloRondaCentro.setText("RONDA " + sessao.ronda());
-        rotuloTurnoCentro.setText(sessao.estado() == EstadoPartida.TERMINADA && sessao.vencedor() != null
-                ? "🏆 " + sessao.vencedor().nome() + " venceu!"
-                : "Turno: " + sessao.jogadorAtual().nome());
     }
 
     /** Percorre visualmente as casas lançadas e aplica um efeito se a casa resolver outro destino. */
