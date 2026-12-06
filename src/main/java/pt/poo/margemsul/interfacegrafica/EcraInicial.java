@@ -16,6 +16,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
+import javafx.scene.control.Separator;
 import javafx.scene.control.TextField;
 import javafx.scene.control.Tooltip;
 import javafx.scene.layout.BorderPane;
@@ -44,7 +45,7 @@ public final class EcraInicial extends BorderPane {
     public EcraInicial(Recorde recorde, Consumer<ConfiguracaoJogo> aoIniciar) {
         this.aoIniciar = aoIniciar;
         getStyleClass().add("ecra-inicial");
-        setPadding(new Insets(24, 40, 24, 40));
+        setPadding(new Insets(18, 30, 14, 30));
         setTop(construirIdentidadeVisual());
         setCenter(construirConteudo(recorde));
     }
@@ -61,21 +62,21 @@ public final class EcraInicial extends BorderPane {
         copy.getStyleClass().add("texto-destaque");
 
         ImageView logo = new ImageView(new Image(getClass().getResource("/imagens/logotipo-margem-sul.png").toExternalForm()));
-        logo.setFitWidth(316);
-        logo.setFitHeight(172);
+        logo.setFitWidth(260);
+        logo.setFitHeight(128);
         logo.setPreserveRatio(true);
         logo.setSmooth(true);
         StackPane cartaoLogotipo = new StackPane(logo);
         cartaoLogotipo.getStyleClass().add("cartao-logotipo-destaque");
-        cartaoLogotipo.setPadding(new Insets(8));
-        cartaoLogotipo.setMinWidth(332);
-        cartaoLogotipo.setPrefWidth(332);
-        cartaoLogotipo.setMinHeight(190);
+        cartaoLogotipo.setPadding(new Insets(6));
+        cartaoLogotipo.setMinWidth(276);
+        cartaoLogotipo.setPrefWidth(276);
+        cartaoLogotipo.setMinHeight(142);
 
-        HBox brand = new HBox(24, copy, cartaoLogotipo);
+        HBox brand = new HBox(18, copy, cartaoLogotipo);
         brand.setAlignment(Pos.CENTER_LEFT);
         HBox.setHgrow(copy, Priority.ALWAYS);
-        brand.setPadding(new Insets(0, 0, 18, 0));
+        brand.setPadding(new Insets(0, 0, 8, 0));
         return brand;
     }
 
@@ -133,11 +134,11 @@ public final class EcraInicial extends BorderPane {
         mensagemValidacao.getStyleClass().add("mensagem-validacao");
         configuracao.getChildren().addAll(titulo, settings, tituloNomes, camposNomes, notaFotografias, mensagemValidacao, start);
 
-        VBox information = new VBox(18);
-        information.setMaxWidth(330);
+        VBox information = new VBox(14);
+        information.setMaxWidth(340);
         VBox cartaoRecorde = new VBox(10);
         cartaoRecorde.getStyleClass().add("cartao-recorde");
-        cartaoRecorde.setPadding(new Insets(24));
+        cartaoRecorde.setPadding(new Insets(18));
         Label etiquetaRecorde = new Label("RECORDE");
         etiquetaRecorde.getStyleClass().add("etiqueta");
         Label pontuacaoRecorde = new Label(recorde.temRegisto() ? String.format(Locale.forLanguageTag("pt-PT"), "%,d €", recorde.pontuacao()) : "— €");
@@ -150,22 +151,36 @@ public final class EcraInicial extends BorderPane {
         informacaoRecorde.getStyleClass().add("texto-secundario");
         cartaoRecorde.getChildren().addAll(etiquetaRecorde, pontuacaoRecorde, jogadorRecordista, informacaoRecorde);
 
-        VBox cartaoRegras = new VBox(12);
-        cartaoRegras.getStyleClass().add("cartao-informacao");
-        cartaoRegras.setPadding(new Insets(24));
+        VBox cartaoRegras = new VBox(7);
+        cartaoRegras.getStyleClass().addAll("cartao-informacao", "cartao-guia-jogo");
+        cartaoRegras.setPadding(new Insets(14));
+        Label etiquetaRegras = new Label("GUIA RÁPIDO");
+        etiquetaRegras.getStyleClass().add("etiqueta");
         Label tituloRegras = new Label("Como se joga");
         tituloRegras.getStyleClass().add("titulo-seccao");
-        cartaoRegras.getChildren().addAll(tituloRegras,
-                marcadorLista("Lança dois dados e percorre as 40 casas."),
-                marcadorLista("Compra cidades e meios de transportes para cobrar rendas."),
-                marcadorLista("Completa bairros para construir casas."),
-                marcadorLista("Evita a falência: vence o último jogador em jogo."));
-        Label notaDificuldade = new Label("Fácil · 1 800 €: mais capital e encargos leves.\n"
-                + "Normal · 1 500 €: regras equilibradas.\n"
-                + "Difícil · 1 000 €: rendas e encargos mais altos.");
-        notaDificuldade.getStyleClass().add("texto-secundario");
+        Label objetivo = new Label("O objetivo é ser o último jogador em jogo.");
+        objetivo.getStyleClass().add("texto-objetivo-jogo");
+        VBox passos = new VBox(8,
+                passoJogo("1", "Lança os dados e avança no tabuleiro."),
+                passoJogo("2", "Compra propriedades livres e cobra rendas."),
+                passoJogo("3", "Completa grupos para construir melhorias."),
+                passoJogo("4", "Paga os encargos e evita a falência."));
+
+        Separator separadorRegras = new Separator();
+        separadorRegras.getStyleClass().add("separador-guia-jogo");
+        Label tituloDificuldade = new Label("Escolhe o desafio");
+        tituloDificuldade.getStyleClass().add("titulo-dificuldade-menu");
+        HBox niveisDificuldade = new HBox(7,
+                cartaoDificuldade("Fácil", "1 800 €"),
+                cartaoDificuldade("Normal", "1 500 €"),
+                cartaoDificuldade("Difícil", "1 000 €"));
+        niveisDificuldade.getStyleClass().add("niveis-dificuldade-menu");
+        niveisDificuldade.setAlignment(Pos.CENTER);
+        Label notaDificuldade = new Label("No Fácil, as rendas e os encargos são mais baixos. No Difícil, são mais altos.");
+        notaDificuldade.getStyleClass().add("nota-dificuldade-menu");
         notaDificuldade.setWrapText(true);
-        cartaoRegras.getChildren().add(notaDificuldade);
+        cartaoRegras.getChildren().addAll(etiquetaRegras, tituloRegras, objetivo, passos,
+                separadorRegras, tituloDificuldade, niveisDificuldade, notaDificuldade);
         information.getChildren().addAll(cartaoRecorde, cartaoRegras);
 
         HBox content = new HBox(26, configuracao, information);
@@ -295,10 +310,28 @@ public final class EcraInicial extends BorderPane {
         return label;
     }
 
-    private static Label marcadorLista(String texto) {
-        Label label = new Label("•  " + texto);
-        label.getStyleClass().add("linha-regra");
-        label.setWrapText(true);
-        return label;
+    private static HBox passoJogo(String numero, String texto) {
+        Label marcador = new Label(numero);
+        marcador.getStyleClass().add("numero-passo-jogo");
+        Label descricao = new Label(texto);
+        descricao.getStyleClass().add("texto-passo-jogo");
+        descricao.setWrapText(true);
+        HBox passo = new HBox(10, marcador, descricao);
+        passo.getStyleClass().add("passo-jogo");
+        passo.setAlignment(Pos.CENTER_LEFT);
+        return passo;
+    }
+
+    private static VBox cartaoDificuldade(String nivel, String saldo) {
+        Label nome = new Label(nivel);
+        nome.getStyleClass().add("nome-dificuldade-menu");
+        Label valor = new Label(saldo);
+        valor.getStyleClass().add("saldo-dificuldade-menu");
+        VBox cartao = new VBox(4, nome, valor);
+        cartao.getStyleClass().add("cartao-dificuldade-menu");
+        cartao.setAlignment(Pos.CENTER);
+        HBox.setHgrow(cartao, Priority.ALWAYS);
+        cartao.setMaxWidth(Double.MAX_VALUE);
+        return cartao;
     }
 }

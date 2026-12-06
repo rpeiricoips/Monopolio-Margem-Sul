@@ -76,6 +76,39 @@
 .jogador-recordista { -fx-text-fill: #e2f0e9; -fx-font-size: 14px; -fx-font-weight: 700; }
 .texto-secundario { -fx-text-fill: #708079; -fx-font-size: 11px; }
 .linha-regra { -fx-text-fill: #43524c; -fx-font-size: 12px; -fx-line-spacing: 3px; }
+.cartao-guia-jogo {
+    -fx-background-color: linear-gradient(to bottom right, #ffffff, #f8fbf8);
+    -fx-effect: dropshadow(gaussian, rgba(24,59,60,0.07), 16, 0.06, 0, 4);
+}
+.cartao-guia-jogo .titulo-seccao { -fx-font-size: 21px; }
+.texto-objetivo-jogo { -fx-text-fill: #65756e; -fx-font-size: 11px; }
+.passo-jogo { -fx-padding: 2px 0; }
+.numero-passo-jogo {
+    -fx-background-color: #e7f2eb;
+    -fx-background-radius: 20px;
+    -fx-min-width: 24px;
+    -fx-min-height: 24px;
+    -fx-pref-width: 24px;
+    -fx-pref-height: 24px;
+    -fx-alignment: center;
+    -fx-text-fill: #208b5a;
+    -fx-font-size: 10px;
+    -fx-font-weight: 900;
+}
+.texto-passo-jogo { -fx-text-fill: #354940; -fx-font-size: 11px; -fx-font-weight: 600; }
+.separador-guia-jogo { -fx-padding: 2px 0 0 0; -fx-opacity: 0.62; }
+.titulo-dificuldade-menu { -fx-text-fill: #46554f; -fx-font-size: 12px; -fx-font-weight: 800; }
+.niveis-dificuldade-menu { -fx-spacing: 7px; }
+.cartao-dificuldade-menu {
+    -fx-background-color: #eef5f0;
+    -fx-background-radius: 9px;
+    -fx-border-color: #e0ebe3;
+    -fx-border-radius: 9px;
+    -fx-padding: 8px 4px;
+}
+.nome-dificuldade-menu { -fx-text-fill: #52635a; -fx-font-size: 10px; -fx-font-weight: 700; }
+.saldo-dificuldade-menu { -fx-text-fill: #183b3c; -fx-font-size: 12px; -fx-font-weight: 900; }
+.nota-dificuldade-menu { -fx-text-fill: #708079; -fx-font-size: 10px; -fx-line-spacing: 2px; }
 .mensagem-validacao { -fx-text-fill: #ae493f; -fx-font-size: 12px; -fx-min-height: 16px; }
 .linha-participante-configuracao {
     -fx-background-color: #f5f8f5;
