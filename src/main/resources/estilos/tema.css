@@ -221,21 +221,10 @@
 .valor-resultado-carta { -fx-text-fill: #344a41; -fx-font-size: 13px; -fx-font-weight: 700; }
 .carta-retirada .botao-principal { -fx-padding: 12px 20px; }
 .centro-tabuleiro {
-    -fx-background-color: linear-gradient(to bottom right, #1c573e, #103d2d);
+    -fx-background-color: #103d2d;
     -fx-border-color: #79ae69;
     -fx-border-width: 1.2px;
 }
-.marca-centro { -fx-text-fill: #b8e47c; -fx-font-size: 14px; -fx-font-weight: 900; }
-.moldura-logotipo-centro {
-    -fx-background-color: #fbfdfb;
-    -fx-background-radius: 9px;
-    -fx-border-color: #a7ce9b;
-    -fx-border-radius: 9px;
-    -fx-effect: dropshadow(gaussian, rgba(0,0,0,0.20), 9, 0.10, 0, 3);
-}
-.ronda-centro { -fx-text-fill: #c8e7bd; -fx-font-size: 11px; -fx-font-weight: 800; }
-.turno-centro { -fx-text-fill: #ffffff; -fx-font-family: "Calibri"; -fx-font-size: 27px; -fx-font-weight: 700; -fx-text-alignment: center; }
-.descricao-centro { -fx-text-fill: #d9e9dc; -fx-font-size: 12px; -fx-text-alignment: center; }
 .rolagem-painel-lateral { -fx-background-color: transparent; -fx-background: transparent; -fx-border-color: transparent; }
 .rolagem-painel-lateral > .viewport { -fx-background-color: transparent; }
 .painel-lateral { -fx-background-color: transparent; }
