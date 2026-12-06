@@ -1,6 +1,7 @@
 package pt.poo.margemsul.interfacegrafica;
 
 import java.util.Locale;
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Optional;
@@ -17,9 +18,14 @@ import javafx.util.Duration;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Button;
 import javafx.scene.control.ButtonType;
+import javafx.scene.control.ButtonBar;
+import javafx.scene.control.CheckBox;
+import javafx.scene.control.ComboBox;
+import javafx.scene.control.Dialog;
 import javafx.scene.control.Label;
 import javafx.scene.control.ScrollPane;
 import javafx.scene.control.Separator;
+import javafx.scene.control.TextField;
 import javafx.scene.image.Image;
 import javafx.scene.image.ImageView;
 import javafx.scene.layout.BorderPane;
@@ -28,6 +34,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 import javafx.scene.layout.VBox;
+import javafx.util.StringConverter;
 import pt.poo.margemsul.controlo.ControladorJogo;
 import pt.poo.margemsul.modelo.CasaTabuleiro;
 import pt.poo.margemsul.modelo.CartaRetirada;
@@ -57,6 +64,7 @@ public final class EcraJogo extends BorderPane {
     private final Button botaoPagarFianca = new Button("Pagar fiança · 50 €");
     private final Button botaoCompra = new Button("Comprar propriedade");
     private final Button botaoMelhoria = new Button("Construir melhoria");
+    private final Button botaoTrade = new Button("Fazer trade");
     private final Button botaoTerminarTurno = new Button("Terminar turno");
     private CartaRetirada cartaRetiradaAtiva;
 
@@ -187,10 +195,12 @@ public final class EcraJogo extends BorderPane {
         botaoCompra.setMaxWidth(Double.MAX_VALUE);
         botaoMelhoria.getStyleClass().add("botao-secundario");
         botaoMelhoria.setMaxWidth(Double.MAX_VALUE);
+        botaoTrade.getStyleClass().add("botao-secundario");
+        botaoTrade.setMaxWidth(Double.MAX_VALUE);
         botaoTerminarTurno.getStyleClass().add("botao-terminar");
         botaoTerminarTurno.setMaxWidth(Double.MAX_VALUE);
         cartaoDados.getChildren().addAll(tituloDados, vistaDados, botaoLancamento, botaoPagarFianca,
-                botaoCompra, botaoMelhoria, botaoTerminarTurno);
+                botaoCompra, botaoMelhoria, botaoTrade, botaoTerminarTurno);
 
         rotuloEstado.getStyleClass().add("texto-estado");
         rotuloEstado.setWrapText(true);
@@ -262,6 +272,7 @@ public final class EcraJogo extends BorderPane {
         botaoCompra.setOnAction(event -> perform(controlador::comprarPropriedade));
         botaoMelhoria.setOnAction(event -> perform(controlador::melhorarPropriedade));
         botaoPagarFianca.setOnAction(event -> perform(controlador::pagarFianca));
+        botaoTrade.setOnAction(event -> mostrarDialogoTrade());
         botaoTerminarTurno.setOnAction(event -> perform(controlador::terminarTurno));
     }
 
@@ -300,6 +311,8 @@ public final class EcraJogo extends BorderPane {
         botaoPagarFianca.setDisable(atual.saldo() < SessaoJogo.FIANCA_PRISAO);
         botaoCompra.setDisable(!sessao.podeComprarPropriedadePendente());
         botaoMelhoria.setDisable(!sessao.podeConstruirPropriedadeAtual());
+        botaoTrade.setDisable(sessao.estado() != EstadoPartida.EM_CURSO || atual.estaFalido()
+                || sessao.jogadores().stream().filter(jogador -> jogador != atual && !jogador.estaFalido()).findAny().isEmpty());
         botaoTerminarTurno.setDisable(sessao.estado() != EstadoPartida.EM_CURSO || !sessao.jaLancouDados());
         areaJogadores.getChildren().clear();
         for (int indice = 0; indice < sessao.jogadores().size(); indice++) {
@@ -398,6 +411,143 @@ public final class EcraJogo extends BorderPane {
 
     private static String textoBotaoPropriedades(boolean aberto, int quantidade) {
         return (aberto ? "Ocultar" : "Ver") + " propriedades · " + quantidade + (aberto ? "  ▴" : "  ▾");
+    }
+
+    private void mostrarDialogoTrade() {
+        SessaoJogo sessao = controlador.sessao();
+        Jogador atual = sessao.jogadorAtual();
+        ComboBox<Jogador> destino = new ComboBox<>();
+        destino.getItems().setAll(sessao.jogadores().stream()
+                .filter(jogador -> jogador != atual && !jogador.estaFalido()).toList());
+        destino.setConverter(new StringConverter<>() {
+            @Override public String toString(Jogador jogador) { return jogador == null ? "" : jogador.nome(); }
+            @Override public Jogador fromString(String texto) { return null; }
+        });
+        destino.getSelectionModel().selectFirst();
+
+        TextField dinheiroOferecido = new TextField("0");
+        TextField dinheiroRecebido = new TextField("0");
+        dinheiroOferecido.setPromptText("Eu ofereço (€)");
+        dinheiroRecebido.setPromptText("Eu recebo (€)");
+        VBox propriedadesOferecidas = new VBox(4);
+        VBox propriedadesRecebidas = new VBox(4);
+        List<CheckBox> caixasOferecidas = new ArrayList<>();
+        List<CheckBox> caixasRecebidas = new ArrayList<>();
+
+        Runnable atualizarPropriedades = () -> {
+            caixasOferecidas.clear();
+            caixasRecebidas.clear();
+            propriedadesOferecidas.getChildren().clear();
+            propriedadesRecebidas.getChildren().clear();
+            adicionarEscolhasPropriedades(propriedadesOferecidas, caixasOferecidas, atual);
+            Jogador outro = destino.getValue();
+            if (outro != null) adicionarEscolhasPropriedades(propriedadesRecebidas, caixasRecebidas, outro);
+        };
+        destino.setOnAction(event -> atualizarPropriedades.run());
+        atualizarPropriedades.run();
+
+        VBox conteudo = new VBox(9,
+                new Label("Trade entre " + atual.nome() + " e o jogador selecionado. Confirma apenas se ambos concordarem."),
+                new Label("Outro jogador"), destino,
+                new Label("Dinheiro que ofereces (€)"), dinheiroOferecido,
+                new Label("Dinheiro que recebes (€)"), dinheiroRecebido,
+                new Label("Propriedades que ofereces"), propriedadesOferecidas,
+                new Separator(), new Label("Propriedades que recebes"), propriedadesRecebidas);
+        conteudo.setPadding(new Insets(8));
+        ScrollPane rolagem = new ScrollPane(conteudo);
+        rolagem.setFitToWidth(true);
+        rolagem.setPrefViewportHeight(440);
+
+        ButtonType confirmar = new ButtonType("Enviar proposta", ButtonBar.ButtonData.OK_DONE);
+        Dialog<ButtonType> dialogo = new Dialog<>();
+        dialogo.initOwner(getScene().getWindow());
+        dialogo.setTitle("Propor trade");
+        dialogo.setHeaderText("Define os bens para oferecer ao outro jogador");
+        dialogo.getDialogPane().setContent(rolagem);
+        dialogo.getDialogPane().getButtonTypes().addAll(confirmar, ButtonType.CANCEL);
+        if (dialogo.showAndWait().orElse(ButtonType.CANCEL) != confirmar) return;
+
+        try {
+            int valorOferecido = lerValorTrade(dinheiroOferecido);
+            int valorRecebido = lerValorTrade(dinheiroRecebido);
+            Jogador outro = destino.getValue();
+            List<CasaPropriedade> cartasOferecidas = propriedadesSelecionadas(caixasOferecidas);
+            List<CasaPropriedade> cartasRecebidas = propriedadesSelecionadas(caixasRecebidas);
+            controlador.validarTrade(outro, cartasOferecidas, valorOferecido, cartasRecebidas, valorRecebido);
+            if (!mostrarConfirmacaoTrade(atual, outro, cartasOferecidas, valorOferecido, cartasRecebidas, valorRecebido)) {
+                String mensagem = outro.nome() + " recusou a proposta de trade de " + atual.nome() + ".";
+                rotuloEstado.setText(mensagem);
+                mostrarAviso("Trade não aceite", mensagem);
+                return;
+            }
+            controlador.concluirTrade(outro, cartasOferecidas, valorOferecido, cartasRecebidas, valorRecebido);
+            atualizar();
+            rotuloEstado.setText(sessao.mensagemEstado());
+            mostrarAviso("Trade aceite", outro.nome() + " aceitou a proposta de " + atual.nome() + ".");
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            mostrarErro(exception.getMessage());
+        }
+    }
+
+    private boolean mostrarConfirmacaoTrade(Jogador quemPropõe, Jogador quemRecebe,
+                                             List<CasaPropriedade> propriedadesOferecidas, int dinheiroOferecido,
+                                             List<CasaPropriedade> propriedadesRecebidas, int dinheiroRecebido) {
+        Label instrucoes = new Label("Passa o dispositivo a " + quemRecebe.nome()
+                + " para rever a proposta e decidir se aceita.");
+        instrucoes.setWrapText(true);
+        Label oQueEntrega = new Label("Tu entregas: " + resumoTrade(dinheiroRecebido, propriedadesRecebidas));
+        oQueEntrega.setWrapText(true);
+        Label oQueRecebe = new Label("Tu recebes: " + resumoTrade(dinheiroOferecido, propriedadesOferecidas));
+        oQueRecebe.setWrapText(true);
+        VBox conteudo = new VBox(12, instrucoes, oQueEntrega, oQueRecebe);
+        conteudo.setPadding(new Insets(10));
+
+        ButtonType aceitar = new ButtonType("Aceitar proposta", ButtonBar.ButtonData.OK_DONE);
+        ButtonType recusar = new ButtonType("Recusar proposta", ButtonBar.ButtonData.CANCEL_CLOSE);
+        Dialog<ButtonType> confirmacao = new Dialog<>();
+        confirmacao.initOwner(getScene().getWindow());
+        confirmacao.setTitle("Proposta de trade");
+        confirmacao.setHeaderText(quemPropõe.nome() + " fez-te uma proposta");
+        confirmacao.getDialogPane().setContent(conteudo);
+        confirmacao.getDialogPane().getButtonTypes().addAll(aceitar, recusar);
+        return confirmacao.showAndWait().orElse(recusar) == aceitar;
+    }
+
+    private static String resumoTrade(int dinheiro, List<CasaPropriedade> propriedades) {
+        List<String> bens = new ArrayList<>();
+        if (dinheiro > 0) bens.add(formatarDinheiro(dinheiro));
+        propriedades.stream().map(CasaPropriedade::nome).forEach(bens::add);
+        return bens.isEmpty() ? "nada" : String.join(", ", bens);
+    }
+
+    private static void adicionarEscolhasPropriedades(VBox recipiente, List<CheckBox> caixas, Jogador proprietario) {
+        if (proprietario.propriedades().isEmpty()) {
+            recipiente.getChildren().add(new Label("Sem propriedades disponíveis."));
+            return;
+        }
+        for (CasaPropriedade propriedade : proprietario.propriedades()) {
+            CheckBox escolha = new CheckBox(propriedade.nome() + (propriedade.nivel() > 0
+                    ? " · tem melhorias (não pode ser trocada)" : ""));
+            escolha.setUserData(propriedade);
+            escolha.setDisable(propriedade.nivel() > 0);
+            caixas.add(escolha);
+            recipiente.getChildren().add(escolha);
+        }
+    }
+
+    private static List<CasaPropriedade> propriedadesSelecionadas(List<CheckBox> caixas) {
+        return caixas.stream().filter(CheckBox::isSelected)
+                .map(caixa -> (CasaPropriedade) caixa.getUserData()).toList();
+    }
+
+    private static int lerValorTrade(TextField campo) {
+        try {
+            int valor = Integer.parseInt(campo.getText().trim());
+            if (valor < 0) throw new NumberFormatException();
+            return valor;
+        } catch (NumberFormatException exception) {
+            throw new IllegalArgumentException("Introduz valores inteiros iguais ou superiores a zero.");
+        }
     }
 
     private static VBox metricaDetalhe(String titulo, String valor) {

@@ -6,6 +6,7 @@ import pt.poo.margemsul.modelo.SessaoJogo;
 import pt.poo.margemsul.modelo.Recorde;
 import pt.poo.margemsul.modelo.Jogador;
 import pt.poo.margemsul.modelo.ResultadoTurno;
+import pt.poo.margemsul.modelo.CasaPropriedade;
 
 /** Liga as ações da interface ao modelo e mantém o registo da pontuação máxima. */
 public final class ControladorJogo {
@@ -51,6 +52,23 @@ public final class ControladorJogo {
     public void melhorarPropriedade() {
         sessao.construirPropriedadeAtual();
         atualizarRecorde();
+    }
+
+    /** Conclui o trade aceite pelos dois participantes e atualiza os recordes. */
+    public void concluirTrade(Jogador outroJogador, List<CasaPropriedade> propriedadesOferecidas,
+                              int dinheiroOferecido, List<CasaPropriedade> propriedadesRecebidas,
+                              int dinheiroRecebido) {
+        sessao.concluirTrade(outroJogador, propriedadesOferecidas, dinheiroOferecido,
+                propriedadesRecebidas, dinheiroRecebido);
+        atualizarRecorde();
+    }
+
+    /** Valida uma proposta antes de ser apresentada ao outro participante. */
+    public void validarTrade(Jogador outroJogador, List<CasaPropriedade> propriedadesOferecidas,
+                             int dinheiroOferecido, List<CasaPropriedade> propriedadesRecebidas,
+                             int dinheiroRecebido) {
+        sessao.validarTrade(outroJogador, propriedadesOferecidas, dinheiroOferecido,
+                propriedadesRecebidas, dinheiroRecebido);
     }
 
     /** Termina o turno e atualiza o recorde. */
