@@ -90,7 +90,7 @@ public final class EcraInicial extends BorderPane {
         numeroJogadores.getItems().setAll(2, 3, 4);
         numeroJogadores.setValue(2);
         numeroJogadores.setMaxWidth(Double.MAX_VALUE);
-        numeroJogadores.setOnAction(event -> renderizarCamposNomes());
+        numeroJogadores.valueProperty().addListener((observable, anterior, atual) -> renderizarCamposNomes());
         dificuldade.getItems().setAll(NivelDificuldade.values());
         dificuldade.setValue(NivelDificuldade.FACIL);
         dificuldade.setCellFactory(list -> new javafx.scene.control.ListCell<>() {
@@ -210,18 +210,39 @@ public final class EcraInicial extends BorderPane {
                 removerFotografia.setDisable(true);
             });
             botoesRemoverFotografia.add(removerFotografia);
+
+            Button removerJogador = new Button("−");
+            removerJogador.getStyleClass().add("botao-remover-jogador");
+            removerJogador.setAccessibleText("Remover jogador " + nome);
+            removerJogador.setDisable(count <= 2);
+            removerJogador.setTooltip(new Tooltip(count <= 2
+                    ? "A partida precisa de pelo menos 2 jogadores."
+                    : "Remover jogador " + nome));
+            removerJogador.setOnAction(event -> removerParticipante(indice));
             field.textProperty().addListener((observable, anterior, atual) -> {
                 avatar.atualizar(fotografiasJogadores.get(indice), atual, corJogador(indice));
                 removerFotografia.setAccessibleText("Remover fotografia de " + atual);
+                removerJogador.setAccessibleText("Remover jogador " + atual);
+                if (count > 2) removerJogador.setTooltip(new Tooltip("Remover jogador " + atual));
             });
 
-            HBox linha = new HBox(8, avatar, field, escolherFotografia, removerFotografia);
+            HBox linha = new HBox(8, avatar, field, escolherFotografia, removerFotografia, removerJogador);
             linha.getStyleClass().add("linha-participante-configuracao");
             linha.setAlignment(Pos.CENTER_LEFT);
             HBox.setHgrow(field, Priority.ALWAYS);
             nomesJogadores.add(field);
             camposNomes.getChildren().add(linha);
         }
+    }
+
+    private void removerParticipante(int indice) {
+        int quantidadeAtual = numeroJogadores.getValue() == null ? 2 : numeroJogadores.getValue();
+        if (quantidadeAtual <= 2 || indice < 0 || indice >= nomesJogadores.size()) return;
+
+        nomesJogadores.remove(indice);
+        fotografiasJogadores.remove(indice);
+        mensagemValidacao.setText(" ");
+        numeroJogadores.setValue(quantidadeAtual - 1);
     }
 
     private void escolherFotografia(int indice, Button botaoEscolher) {

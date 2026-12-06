@@ -100,6 +100,18 @@
     -fx-font-size: 15px;
 }
 .botao-remover-foto:disabled { -fx-opacity: 0.45; }
+.botao-remover-jogador {
+    -fx-background-color: #f7e6e3;
+    -fx-text-fill: #9c3e36;
+    -fx-background-radius: 8px;
+    -fx-min-width: 30px;
+    -fx-pref-width: 30px;
+    -fx-padding: 7px 8px;
+    -fx-font-size: 15px;
+    -fx-font-weight: 900;
+}
+.botao-remover-jogador:hover { -fx-background-color: #f0d4cf; }
+.botao-remover-jogador:disabled { -fx-opacity: 0.45; }
 .vista-avatar { -fx-alignment: center; }
 
 .ecra-jogo { -fx-background-color: #edf6ef; }
